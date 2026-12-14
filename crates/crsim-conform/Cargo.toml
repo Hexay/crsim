@@ -1,0 +1,39 @@
+[package]
+name = "crsim-conform"
+description = "Conformance tools: crsim-diff, crsim-smoke and crsim-suite"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+crsim-core = { path = "../crsim-core" }
+crsim-tables = { path = "../crsim-tables" }
+serde.workspace = true
+serde_json.workspace = true
+zstd.workspace = true
+sha2.workspace = true
+mimalloc.workspace = true
+
+[[bin]]
+name = "crsim-diff"
+path = "src/bin/crsim-diff.rs"
+
+[[bin]]
+name = "crsim-smoke"
+path = "src/bin/crsim-smoke.rs"
+
+[[bin]]
+name = "crsim-bench"
+path = "src/bin/crsim-bench.rs"
+
+[[bin]]
+name = "crsim-suite"
+path = "src/bin/crsim-suite.rs"
+
+[[bin]]
+name = "crsim-census"
+path = "src/bin/crsim-census.rs"
+
+[lints]
+workspace = true

@@ -1,0 +1,8 @@
+disallowed-methods = [
+  { path = "slice::sort_unstable", reason = "the sim's orders rely on stable sorts; use sort/sort_by/sort_by_key" },
+  { path = "slice::sort_unstable_by", reason = "the sim's orders rely on stable sorts; use sort_by" },
+  { path = "slice::sort_unstable_by_key", reason = "the sim's orders rely on stable sorts; use sort_by_key" },
+  { path = "slice::select_nth_unstable", reason = "unstable order; select with a stable sort" },
+  { path = "slice::select_nth_unstable_by", reason = "unstable order; select with a stable sort" },
+  { path = "slice::select_nth_unstable_by_key", reason = "unstable order; select with a stable sort" },
+]

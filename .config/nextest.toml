@@ -1,0 +1,5 @@
+[profile.default]
+status-level = "fail"
+final-status-level = "slow"
+failure-output = "final"
+slow-timeout = "10s"

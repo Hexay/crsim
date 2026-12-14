@@ -1,0 +1,11 @@
+pub mod area_damage;
+pub mod damage_application;
+pub mod damage_queries;
+pub mod damage_result;
+pub mod healing;
+pub mod hit_points;
+pub mod level_scaling;
+pub mod packed_level;
+pub mod rarity_table;
+pub mod scaling_globals;
+pub mod scaling_mode;

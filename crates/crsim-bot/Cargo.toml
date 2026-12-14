@@ -1,0 +1,36 @@
+[package]
+name = "crsim-bot"
+description = "1v1 bots on crsim: policies, search planner, arena"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+crsim-core = { path = "../crsim-core" }
+crsim-tables = { path = "../crsim-tables" }
+mimalloc.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "crsim-arena"
+path = "src/bin/crsim-arena.rs"
+
+[[bin]]
+name = "crsim-corpus"
+path = "src/bin/crsim-corpus.rs"
+
+[[bin]]
+name = "crsim-plays"
+path = "src/bin/crsim-plays.rs"
+
+[[bin]]
+name = "crsim-oppmodel"
+path = "src/bin/crsim-oppmodel.rs"
+
+[[bin]]
+name = "crsim-watch"
+path = "src/bin/crsim-watch.rs"
+
+[lints]
+workspace = true

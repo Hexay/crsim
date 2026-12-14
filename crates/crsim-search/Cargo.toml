@@ -1,0 +1,21 @@
+[package]
+name = "crsim-search"
+description = "Net-guided Gumbel root search over crsim battles (expert iteration actors)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+crsim-bot = { path = "../crsim-bot" }
+crsim-core = { path = "../crsim-core" }
+crsim-env = { path = "../crsim-env" }
+crsim-tables = { path = "../crsim-tables" }
+mimalloc.workspace = true
+
+[[bin]]
+name = "crsim-search-bench"
+path = "src/bin/crsim-search-bench.rs"
+
+[lints]
+workspace = true

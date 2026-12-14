@@ -1,0 +1,153 @@
+//! BattleAction's start and scheduled, dispatched on the action's class; a cycle reference
+//! answers as the row it names (CycleReference delegates both). Generated.
+
+use super::Action;
+use crate::battle::action::action_context::ContextRef;
+use crate::battle::action::action_instance::ActionInstance;
+use crate::battle::action::action_ref::ActionRef;
+use crate::battle::unit::battle_world::BattleWorld;
+use crate::pathfinding::grid_entities::EntityRef;
+
+pub fn start(
+    w: &mut BattleWorld,
+    action: ActionRef,
+    holder: EntityRef,
+    instigator: Option<EntityRef>,
+    context: Option<ContextRef>,
+) -> Option<ActionInstance> {
+    let tree = w.tree(action.tree);
+    let me = action.sibling(tree.resolve(action.id));
+    match tree.get(me.id) {
+        Action::CycleReference(_) => unreachable!("a cycle reference resolves to its row"),
+        Action::AbilityDelivered(a) => a.start(w, me, holder, instigator, context),
+        Action::AirToGround(a) => a.start(w, me, holder, instigator, context),
+        Action::AliveTimer(a) => a.start(w, me, holder, instigator, context),
+        Action::ArcPull(a) => a.start(w, me, holder, instigator, context),
+        Action::AttackChain(a) => a.start(w, me, holder, instigator, context),
+        Action::BarbBarrelHeroReRoll(a) => a.start(w, me, holder, instigator, context),
+        Action::Berserk(a) => a.start(w, me, holder, instigator, context),
+        Action::BlackboardSetInt(a) => a.start(w, me, holder, instigator, context),
+        Action::AddGameObjectToContextList(a) => a.start(w, me, holder, instigator, context),
+        Action::BlowdartController(a) => a.start(w, me, holder, instigator, context),
+        Action::BlowdartDamage(a) => a.start(w, me, holder, instigator, context),
+        Action::BlowdartDartSelect(a) => a.start(w, me, holder, instigator, context),
+        Action::BossBanditAbility(a) => a.start(w, me, holder, instigator, context),
+        Action::BurstAttack(a) => a.start(w, me, holder, instigator, context),
+        Action::CannonBarrage(a) => a.start(w, me, holder, instigator, context),
+        Action::CannonProjectileSpawn(a) => a.start(w, me, holder, instigator, context),
+        Action::CaptureCharacter(a) => a.start(w, me, holder, instigator, context),
+        Action::CardDeployListener(a) => a.start(w, me, holder, instigator, context),
+        Action::ChainProjectileAttack(a) => a.start(w, me, holder, instigator, context),
+        Action::ChampionAbility(a) => a.start(w, me, holder, instigator, context),
+        Action::ChangeGameObjectData(a) => a.start(w, me, holder, instigator, context),
+        Action::ChefCooking(a) => a.start(w, me, holder, instigator, context),
+        Action::ClaimLocks(a) => a.start(w, me, holder, instigator, context),
+        Action::Clone(a) => a.start(w, me, holder, instigator, context),
+        Action::CollectFriends(a) => a.start(w, me, holder, instigator, context),
+        Action::ContextToVariable(a) => a.start(w, me, holder, instigator, context),
+        Action::Counter(a) => a.start(w, me, holder, instigator, context),
+        Action::CreateParallelProjectiles(a) => a.start(w, me, holder, instigator, context),
+        Action::DamagingPushBack(a) => a.start(w, me, holder, instigator, context),
+        Action::DashingAttackChain(a) => a.start(w, me, holder, instigator, context),
+        Action::DealDamage(a) => a.start(w, me, holder, instigator, context),
+        Action::DoPushbackFromInstigator(a) => a.start(w, me, holder, instigator, context),
+        Action::ExecutionerEvoProjectile(a) => a.start(w, me, holder, instigator, context),
+        Action::Filter(a) => a.start(w, me, holder, instigator, context),
+        Action::FilterByEnemy(a) => a.start(w, me, holder, instigator, context),
+        Action::FlipFlop(a) => a.start(w, me, holder, instigator, context),
+        Action::GhostEvo(a) => a.start(w, me, holder, instigator, context),
+        Action::GhostEvoSummon(a) => a.start(w, me, holder, instigator, context),
+        Action::GiantBufferBuff(a) => a.start(w, me, holder, instigator, context),
+        Action::GoblinDrillEvoRelocate(a) => a.start(w, me, holder, instigator, context),
+        Action::GoblinHutLifeState(a) => a.start(w, me, holder, instigator, context),
+        Action::GoblinsteinAbility(a) => a.start(w, me, holder, instigator, context),
+        Action::GroundToAir(a) => a.start(w, me, holder, instigator, context),
+        Action::Group(a) => a.start(w, me, holder, instigator, context),
+        Action::Heal(a) => a.start(w, me, holder, instigator, context),
+        Action::Hide(a) => a.start(w, me, holder, instigator, context),
+        Action::HunterNetAttack(a) => a.start(w, me, holder, instigator, context),
+        Action::InertAction(a) => a.start(w, me, holder, instigator, context),
+        Action::Interval(a) => a.start(w, me, holder, instigator, context),
+        Action::Kill(a) => a.start(w, me, holder, instigator, context),
+        Action::Morph(a) => a.start(w, me, holder, instigator, context),
+        Action::Knockback(a) => a.start(w, me, holder, instigator, context),
+        Action::LaserBall(a) => a.start(w, me, holder, instigator, context),
+        Action::RampingBeamAttack(a) => a.start(w, me, holder, instigator, context),
+        Action::LumberjackGhostWait(a) => a.start(w, me, holder, instigator, context),
+        Action::MegaKnightUppercut(a) => a.start(w, me, holder, instigator, context),
+        Action::MegaMinionHeroAbility(a) => a.start(w, me, holder, instigator, context),
+        Action::MirroredExtraSpell(a) => a.start(w, me, holder, instigator, context),
+        Action::MusketeerSnipe(a) => a.start(w, me, holder, instigator, context),
+        Action::OverrideAbilityButtonState(a) => a.start(w, me, holder, instigator, context),
+        Action::OverrideProjectileSpeed(a) => a.start(w, me, holder, instigator, context),
+        Action::PlayAnimationIfHasTarget(a) => a.start(w, me, holder, instigator, context),
+        Action::PopBalloons(a) => a.start(w, me, holder, instigator, context),
+        Action::ProjectileDeflected(a) => a.start(w, me, holder, instigator, context),
+        Action::ReadyChampionAbility(a) => a.start(w, me, holder, instigator, context),
+        Action::ResetPath(a) => a.start(w, me, holder, instigator, context),
+        Action::ResetTarget(a) => a.start(w, me, holder, instigator, context),
+        Action::RollingProjectile(a) => a.start(w, me, holder, instigator, context),
+        Action::RunActionAtHealth(a) => a.start(w, me, holder, instigator, context),
+        Action::RunActionOnInstigatorDeath(a) => a.start(w, me, holder, instigator, context),
+        Action::RunActionOnShooter(a) => a.start(w, me, holder, instigator, context),
+        Action::RunActionOnTroopDestroyed(a) => a.start(w, me, holder, instigator, context),
+        Action::RunIfGameObjectExists(a) => a.start(w, me, holder, instigator, context),
+        Action::RunIfInstigatorMatches(a) => a.start(w, me, holder, instigator, context),
+        Action::RunIfUnitGroupContains(a) => a.start(w, me, holder, instigator, context),
+        Action::RunOnAttached(a) => a.start(w, me, holder, instigator, context),
+        Action::RunOnCardDeploy(a) => a.start(w, me, holder, instigator, context),
+        Action::RunOnContext(a) => a.start(w, me, holder, instigator, context),
+        Action::RunOnInstigator(a) => a.start(w, me, holder, instigator, context),
+        Action::RunOnMatchingUnitsInGroup(a) => a.start(w, me, holder, instigator, context),
+        Action::RunOnResolvedObjects(a) => a.start(w, me, holder, instigator, context),
+        Action::Select(a) => a.start(w, me, holder, instigator, context),
+        Action::SetAttackSequenceIndex(a) => a.start(w, me, holder, instigator, context),
+        Action::SetCharacterLevel(a) => a.start(w, me, holder, instigator, context),
+        Action::SetIndicatorOnTarget(a) => a.start(w, me, holder, instigator, context),
+        Action::SetInstantHit(a) => a.start(w, me, holder, instigator, context),
+        Action::SetShield(a) => a.start(w, me, holder, instigator, context),
+        Action::SetTargetFromContext(a) => a.start(w, me, holder, instigator, context),
+        Action::SetVariable(a) => a.start(w, me, holder, instigator, context),
+        Action::ShapeSelector(a) => a.start(w, me, holder, instigator, context),
+        Action::SoulDrain(a) => a.start(w, me, holder, instigator, context),
+        Action::SpawnAreaEffect(a) => a.start(w, me, holder, instigator, context),
+        Action::SpawnBuff(a) => a.start(w, me, holder, instigator, context),
+        Action::SpawnCharacters(a) => a.start(w, me, holder, instigator, context),
+        Action::SpawnGuard(a) => a.start(w, me, holder, instigator, context),
+        Action::SpawnProjectile(a) => a.start(w, me, holder, instigator, context),
+        Action::SpawnResetableAreaEffect(a) => a.start(w, me, holder, instigator, context),
+        Action::TakeDamage(a) => a.start(w, me, holder, instigator, context),
+        Action::TargetIndicatorAttack(a) => a.start(w, me, holder, instigator, context),
+        Action::Taunt(a) => a.start(w, me, holder, instigator, context),
+        Action::TimerQuest(a) => a.start(w, me, holder, instigator, context),
+        Action::UseAbility(a) => a.start(w, me, holder, instigator, context),
+        Action::WaitToActivate(a) => a.start(w, me, holder, instigator, context),
+        Action::WarpCharacter(a) => a.start(w, me, holder, instigator, context),
+        Action::WithDuration(a) => a.start(w, me, holder, instigator, context),
+        Action::WriteInstigatorInfoToContext(a) => a.start(w, me, holder, instigator, context),
+        Action::WriteResolverResultToContext(a) => a.start(w, me, holder, instigator, context),
+        #[cfg(test)]
+        Action::Probe(a) => a.start(w, me, holder, instigator, context),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn scheduled(
+    w: &mut BattleWorld,
+    action: ActionRef,
+    holder: EntityRef,
+    delay_ms: i32,
+    immediate: bool,
+    instigator: Option<EntityRef>,
+    context: Option<ContextRef>,
+) {
+    let tree = w.tree(action.tree);
+    let me = action.sibling(tree.resolve(action.id));
+    match tree.get(me.id) {
+        Action::Group(a) => a.scheduled(w, me, holder, delay_ms, immediate, instigator, context),
+        Action::Select(a) => a.scheduled(w, me, holder, delay_ms, immediate, instigator, context),
+        #[cfg(test)]
+        Action::Probe(a) => a.scheduled(w, me, holder, delay_ms, immediate, instigator, context),
+        _ => {}
+    }
+}

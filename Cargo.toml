@@ -1,0 +1,52 @@
+[workspace]
+resolver = "3"
+members = ["crates/crsim-tables", "crates/crsim-core", "crates/crsim-conform", "crates/crsim-bot", "crates/crsim-search", "crates/crsim-label", "crates/crsim-env"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+# float_roundtrip: the tables need correctly rounded doubles; serde_json's default fast path can be 1 ulp off.
+serde_json = { version = "1.0.149", features = ["preserve_order", "float_roundtrip"] }
+indexmap = "2.14.2"
+serde = { version = "1.0.229", features = ["derive", "rc"] }
+zstd = "0.13.3"
+sha2 = "0.10.9"
+mimalloc = { version = "0.1.52", default-features = false }
+
+[workspace.lints.clippy]
+disallowed_methods = "deny"
+
+[profile.dev]
+overflow-checks = true
+debug = "line-tables-only"
+
+[profile.test]
+overflow-checks = true
+debug = "line-tables-only"
+opt-level = 1
+
+[profile.release]
+debug = "line-tables-only"
+
+# Release speed with overflow checks: conformance runs must panic on overflow, as debug builds do.
+[profile.conform]
+inherits = "release"
+overflow-checks = true
+debug = "line-tables-only"
+
+# Throughput runs (crsim-bench, RL); not named `bench`, which shares target/release with `release`.
+[profile.fast]
+inherits = "conform"
+lto = "fat"
+codegen-units = 1
+
+# `fast` with PGO (scripts/pgo.sh): the instrumented and the optimized build, apart so neither evicts `fast`.
+[profile.pgo-gen]
+inherits = "fast"
+
+[profile.pgo]
+inherits = "fast"

@@ -1,0 +1,19 @@
+[package]
+name = "crsim-core"
+description = "Deterministic Clash Royale battle core: entities, combat, spells and the match loop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+crsim-tables = { path = "../crsim-tables" }
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+
+[dev-dependencies]
+zstd.workspace = true
+
+[lints]
+workspace = true

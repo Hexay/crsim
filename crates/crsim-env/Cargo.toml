@@ -1,0 +1,18 @@
+[package]
+name = "crsim-env"
+description = "RL environment on crsim (schema v4):LadderEnv, VecEnv, fork and lookahead"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+crsim-core = { path = "../crsim-core" }
+crsim-tables = { path = "../crsim-tables" }
+mimalloc.workspace = true
+rayon = "1.12.0"
+serde_json.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true

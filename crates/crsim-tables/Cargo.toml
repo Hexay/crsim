@@ -1,0 +1,17 @@
+[package]
+name = "crsim-tables"
+description = "Game-table loader for the crsim battle simulator: tables, rows, the action graph and lenient JSON reads"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+indexmap.workspace = true
+
+[dev-dependencies]
+zstd.workspace = true
+
+[lints]
+workspace = true
