@@ -18,7 +18,9 @@ mod reflect;
 mod travelling;
 mod typed;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
+
+use rustc_hash::FxBuildHasher;
 
 use crate::battle::action::action_ref::{ActionRef, TreeId};
 use crate::battle::action::battle_action::ActionId;
@@ -45,8 +47,8 @@ pub const REFLECT_SCALE_BASE: i32 = 100;
 #[derive(Clone, Debug, Default)]
 pub struct HitQueue {
     pub queued_hits: Vec<QueuedHit>,
-    /// Keyed by entity identity; lookup only.
-    pub queued_total_starts: BTreeMap<EntityRef, i32>,
+    /// Keyed by entity identity; lookup only, so a hash map, cleared each drain with its capacity kept.
+    pub queued_total_starts: HashMap<EntityRef, i32, FxBuildHasher>,
     /// True while a reflect runs; a reflect inside it refuses. Reset even when the reflect refuses.
     pub reflecting: bool,
     /// The tick of the last drain (`drain_typed_hits`).

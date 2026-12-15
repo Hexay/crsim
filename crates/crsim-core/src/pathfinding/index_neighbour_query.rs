@@ -17,22 +17,27 @@ pub struct IndexNeighbourQuery<'a> {
     spare: Vec<Vec<EntityRef>>,
 }
 
+/// The storage one query hands the next (`into_spare`, `with_spare`): answer lists and the lent stack.
+#[derive(Debug, Default)]
+pub struct NeighbourSpare {
+    lists: Vec<Vec<EntityRef>>,
+    lent: Vec<bool>,
+}
+
 impl<'a> IndexNeighbourQuery<'a> {
     pub fn new(index: &'a SpatialIndex) -> Self {
-        IndexNeighbourQuery::with_spare(index, Vec::new())
+        IndexNeighbourQuery::with_spare(index, NeighbourSpare::default())
     }
 
     /// Answers into `spare`'s lists first, which `into_spare` hands back.
-    pub fn with_spare(index: &'a SpatialIndex, spare: Vec<Vec<EntityRef>>) -> Self {
-        IndexNeighbourQuery {
-            index,
-            lent: Vec::new(),
-            spare,
-        }
+    pub fn with_spare(index: &'a SpatialIndex, spare: NeighbourSpare) -> Self {
+        let NeighbourSpare { lists, mut lent } = spare;
+        lent.clear();
+        IndexNeighbourQuery { index, lent, spare: lists }
     }
 
-    pub fn into_spare(self) -> Vec<Vec<EntityRef>> {
-        self.spare
+    pub fn into_spare(self) -> NeighbourSpare {
+        NeighbourSpare { lists: self.spare, lent: self.lent }
     }
 }
 

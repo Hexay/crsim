@@ -9,7 +9,7 @@ use std::time::Instant;
 use crsim_core::battle::unit::battle_world::Slot;
 use crsim_tables::battle::data::game_tables::GameTables;
 
-use super::alloc::measuring;
+use crsim_tables::alloc_count::measuring;
 use super::{Case, battle};
 
 pub struct Fork {

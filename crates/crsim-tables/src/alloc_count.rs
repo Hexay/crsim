@@ -40,9 +40,10 @@ pub fn measuring<R>(f: impl FnOnce() -> R) -> (R, Usage) {
 fn grow(size: usize) {
     if ON.load(Ordering::Relaxed) {
         BYTES.fetch_add(size as u64, Ordering::Relaxed);
-        CALLS.fetch_add(1, Ordering::Relaxed);
+        let calls = CALLS.fetch_add(1, Ordering::Relaxed);
         let live = LIVE.fetch_add(size as i64, Ordering::Relaxed) + size as i64;
         PEAK.fetch_max(live, Ordering::Relaxed);
+        crate::alloc_sites::maybe_sample(calls, size);
     }
 }
 

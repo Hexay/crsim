@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use crsim_tables::battle::data::game_tables::GameTables;
 
-use super::alloc::{Usage, measuring};
+use crsim_tables::alloc_count::{Usage, measuring};
 use super::{Case, battle};
 
 #[derive(Default)]

@@ -10,7 +10,7 @@ mod effects;
 mod modes;
 mod units;
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use crsim_tables::battle::data::game_tables::GameTables;
 
@@ -21,18 +21,21 @@ use super::damage_type_records::DamageTypeRecords;
 use super::filter_records::FilterRecords;
 use super::projectile_records::ProjectileRecords;
 use super::unit_records::UnitRecords;
+use super::failure::Built;
 use crate::battle::deploy::deploy_card::DeployCard;
+use crate::battle::r#match::match_card::MatchCard;
 use crate::battle::filter::game_object_filter::GameObjectFilter;
 use crate::battle::projectile::projectile_data::ProjectileData;
 use crate::battle::unit::area_effect_data::AreaEffectData;
 use crate::battle::unit::buff_data::BuffData;
+use crate::battle::unit::unit_data::UnitData;
 use cache::RecordCache;
 pub use modes::{
     BEST_OF_DECK_SELECTIONS, BEST_OF_GAME, DRAFT_DECK_SELECTIONS, DraftRules, FIXED_DECK_ORDER, FORCED_CARD_IN_OPENING_HAND, GLOBAL_BUFF, MIRROR_DECK, ModeSpawnRow, PICK_DECK_SELECTION,
     SPAWN_COLUMNS,
 };
 
-/// The records `effects.rs` hands out from a cache (see `cache.rs`).
+/// The records the facade hands out from a cache (see `cache.rs`); each is a function of the tables alone.
 #[derive(Default)]
 struct Decoded {
     filters: RecordCache<GameObjectFilter>,
@@ -40,6 +43,10 @@ struct Decoded {
     buffs: RecordCache<BuffData>,
     projectiles: RecordCache<ProjectileData>,
     cards: RecordCache<DeployCard>,
+    match_cards: RecordCache<MatchCard>,
+    card_champions: RecordCache<Option<Arc<UnitData>>>,
+    end_screen_delay_ms: OnceLock<Built<i32>>,
+    win_conditions: OnceLock<Built<()>>,
 }
 
 pub struct BattleRecords {

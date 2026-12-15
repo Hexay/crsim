@@ -2,6 +2,7 @@
 //! crsim-bench mem [--groups refs,gen]: allocs and bytes per step, peak heap, end state size
 //! crsim-bench fork [--ticks 500,3000] [--clones 2000] [--cases 6]
 //! crsim-bench build [--groups refs,gen] [--reps 5]: battle construction and re-deal cost per case
+//! crsim-bench sites [--groups refs,gen] [--every 97] [--depth 2]: allocation sites of the `mem` run, sampled
 //! `steps` on 1 thread runs every case once and prints steps/s per group; on N threads each thread
 //! cycles the cases for S seconds (default 20) and the rates add up. `fork` times battle.clone().
 
@@ -11,8 +12,10 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
-use crsim_conform::bench::{self, alloc::Counting, build, fork, mem};
+use crsim_conform::bench::{self, build, fork, mem};
 use crsim_tables::Refusal;
+use crsim_tables::alloc_count::Counting;
+use crsim_tables::alloc_sites;
 use crsim_tables::battle::data::game_tables::GameTables;
 
 #[global_allocator]
@@ -80,6 +83,15 @@ fn main_result() -> Result<(), String> {
                 let per = |x: u64| x as f64 / m.steps.max(1) as f64;
                 println!("{group}: {} steps, {:.0} allocs/step, {:.0} B/step, peak heap {} KB, state {} KB",
                          m.steps, per(m.calls), per(m.bytes), m.peak / 1024, m.state / 1024);
+            }
+        }
+        "sites" => {
+            let groups = get("groups", "refs,gen");
+            let cases = bench::cases(&corpus, &groups.split(',').collect::<Vec<_>>())?;
+            alloc_sites::sample_every(number("every", "97")?);
+            mem::measure(&cases, &tables)?;
+            for (n, bytes, site) in alloc_sites::report(number("depth", "2")? as usize).iter().take(40) {
+                println!("{n:>7} {:>7} B/alloc  {site}", bytes / n);
             }
         }
         "build" => {

@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use crsim_tables::battle::data::game_tables::GameTables;
 
-use super::alloc::measuring;
+use crsim_tables::alloc_count::measuring;
 use super::{Case, battle};
 
 #[derive(Default)]

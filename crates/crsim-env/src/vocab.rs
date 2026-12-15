@@ -3,6 +3,7 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
+use rustc_hash::FxBuildHasher;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
@@ -22,16 +23,19 @@ pub const TABLES: [&str; 9] = [
 pub const BUFF_TABLE: &str = "character_buffs";
 pub const DECK_TABLES: [&str; 3] = ["spells_characters", "spells_other", "spells_buildings"];
 
+/// Names to ids, looked up on every observation and never iterated, so a fast hasher is safe.
+type Ids = HashMap<String, i32, FxBuildHasher>;
+
 #[derive(Debug)]
 pub struct Vocabulary {
     names: Vec<String>,
-    ids: HashMap<String, i32>,
+    ids: Ids,
     deck_cards: HashSet<String>,
     data_version: String,
     content_sha: String,
     hash: String,
     buff_names: Vec<String>,
-    buff_ids: HashMap<String, i32>,
+    buff_ids: Ids,
     buff_hash: String,
     max_elixir: i32,
 }
@@ -181,7 +185,7 @@ impl Vocabulary {
     }
 }
 
-fn numbered(names: &[String]) -> HashMap<String, i32> {
+fn numbered(names: &[String]) -> Ids {
     names.iter().enumerate().map(|(id, n)| (n.clone(), id as i32)).collect()
 }
 

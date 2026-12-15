@@ -4,7 +4,7 @@
 
 **C**lash **R**oyale **Sim**ulator
 
-[Quick Start](#quick-start) • [Python](#python) • [Features](#features) • [Crates](#crates) • [Contributing](#contributing)
+[Quick Start](#quick-start) • [Speed](#speed) • [Python](#python) • [Features](#features) • [Crates](#crates) • [Contributing](#contributing)
 
 </div>
 
@@ -30,6 +30,20 @@ same units, same targets, same positions, same outcome, on every tick.
   tolerance.
 - Server replays: of 1,204,891 ladder and event replays, 1,204,887 end within a few ticks of the recorded end. This is
   a weaker check than the recorded battles: it compares the end of the battle, not every tick.
+
+## Speed
+
+crsim against [crforge](https://github.com/voonhous/crforge), the Java simulator it started from, on the same `16.635.8`
+battles (Ryzen 9700X, medians of 3 alternating rounds; crforge measured after JIT warm-up, which flatters it).
+
+| Workload | crsim vs crforge | with PGO (`scripts/pgo.sh`) |
+| --- | ---: | ---: |
+| Battle ticks/s, 1 thread | 1.21× | 1.33× |
+| Battle ticks/s, 8 threads | 1.12× | 1.23× |
+| RL env steps/s, 64 envs × 8 threads | 1.46× | 1.72× |
+| Env reset | 10.6× (12 µs) | 11.4× |
+| Fork a battle mid-game | 10.5× | 10.7× |
+| 5-tick lookahead | 4.3× | 4.7× |
 
 ## Features
 

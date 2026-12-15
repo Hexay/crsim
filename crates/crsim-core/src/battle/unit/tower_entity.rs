@@ -71,7 +71,7 @@ impl TowerEntity {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         tile_map: &TileMap,
-        flag_bits: EntityFlags,
+        flag_bits: &'static EntityFlags,
         data: Arc<UnitData>,
         name: String,
         side: i32,

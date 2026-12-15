@@ -38,13 +38,18 @@ impl BattleRecords {
     }
 
     pub fn card_champion(&self, name: &str) -> Built<Option<Arc<UnitData>>> {
-        self.check_17_456(name)?;
-        self.card_records.card_champion(self, name)
+        let champion = self.decoded.card_champions.get_or_decode(name, || {
+            self.check_17_456(name)?;
+            self.card_records.card_champion(self, name)
+        })?;
+        Ok((*champion).clone())
     }
 
     pub fn match_card(&self, name: &str) -> Built<Arc<MatchCard>> {
-        self.check_17_456(name)?;
-        self.card_records.match_card(self, name).map(Arc::new)
+        self.decoded.match_cards.get_or_decode(name, || {
+            self.check_17_456(name)?;
+            self.card_records.match_card(self, name)
+        })
     }
 
     pub fn troop_card(&self, name: &str) -> Built<bool> {

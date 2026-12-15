@@ -64,8 +64,8 @@ pub struct Sample {
 }
 
 impl Sample {
-    pub fn new(line: &Value, flag_bits: EntityFlags) -> Self {
-        check_flag_bits(&line["flagBits"], &flag_bits);
+    pub fn new(line: &Value, flag_bits: &'static EntityFlags) -> Self {
+        check_flag_bits(&line["flagBits"], flag_bits);
         let mut ids = Ids::default();
         let mut arena = GridArena::default();
         for e in line["entities"].as_array().expect("entities") {

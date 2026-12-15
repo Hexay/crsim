@@ -15,17 +15,17 @@ fn config() -> SpeedConfig {
     SpeedConfig::for_ground_unit(KNIGHT_SPEED)
 }
 
-fn inputs(state: i32) -> SpeedInputs {
+fn inputs(state: i32) -> SpeedInputs<'static> {
     SpeedInputs {
         flags: 0,
-        flag_bits: EntityFlags::NONE,
+        flag_bits: &EntityFlags::NONE,
         state,
         has_targeting_component: false,
         dash_windup: 0,
         resume_delay_ms: 0,
         special_load_pending: 0,
         block_countdown_ms: 0,
-        modifier_percents: Vec::new(),
+        modifier_percents: &[],
         has_movement_component: true,
         charge_progress: -1,
     }
@@ -68,7 +68,7 @@ fn a_dash_wind_up_stops_the_unit_even_while_moving() {
 #[test]
 fn a_slow_modifier_scales_the_budget_down() {
     let slowed = SpeedInputs {
-        modifier_percents: vec![-35],
+        modifier_percents: &[-35],
         ..inputs(states::MOVING)
     };
     assert_eq!(budget(&slowed, &config()), 39);

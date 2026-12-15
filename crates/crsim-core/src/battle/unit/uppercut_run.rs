@@ -267,7 +267,7 @@ impl UppercutRun {
         }
     }
 
-    pub fn bits(&self, w: &BattleWorld) -> EntityFlags {
+    pub fn bits(&self, w: &BattleWorld) -> &'static EntityFlags {
         w.ch(self.unit).entity.view.flag_bits
     }
 }

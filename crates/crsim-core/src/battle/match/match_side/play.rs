@@ -13,7 +13,10 @@ impl MatchSide {
     pub fn visit(&mut self, timeline: &Timeline, max_mana: i32) -> i32 {
         let refilled = self.hand.refill(timeline.next_card_cooldown_ms);
         self.regenerate(timeline.full_bar_ms, max_mana);
-        self.last_played_copy.clone_from(&self.last_played);
+        // Most ticks copy the same card again: skip the clone (and its allocations) then.
+        if self.last_played_copy != self.last_played {
+            self.last_played_copy.clone_from(&self.last_played);
+        }
         self.last_played_copy_field = self.last_played_field;
         self.last_played_copy_option = self.last_played_option;
         refilled

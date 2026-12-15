@@ -178,7 +178,7 @@ pub fn entity_removed(w: &mut BattleWorld, me: EntityRef, removed: EntityRef) {
             let queries = w.ch_mut(me).state_queries();
             super::with_setter(w, me, None, None, |w, setter, host| {
                 let mut bound = setter.with_host(host);
-                resume_helper::resume(w, me, &config, &queries, &mut Vec::new(), &mut bound);
+                resume_helper::resume(w, me, &config, &queries, &mut (), &mut bound);
             });
         }
     }

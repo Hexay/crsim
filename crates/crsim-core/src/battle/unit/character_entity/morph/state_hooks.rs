@@ -14,7 +14,8 @@ use crate::pathfinding::state::state_visit_globals::StateVisitGlobals;
 
 use super::super::movement_chain::touchdown_goal_row;
 use super::super::{
-    ability_fired, ability_gate, cast_orientation, not_attacking_section, set_state, swap_with_slot, unit_ref,
+    ability_fired, ability_gate, cast_orientation, not_attacking_section, set_state, set_state_holding, swap_with_slot,
+    unit_ref,
 };
 use super::{StateHooksHost, deploy_end_visit, hide_visit, kamikaze_drain, landing_end};
 
@@ -43,12 +44,18 @@ impl StateHooks<BattleWorld> for StateHooksHost {
         in_slot(w, self.me, timers, movement, ability_gate)
     }
 
+    // The two hooks every visit calls skip the swaps when their row makes them return at once.
     fn not_attacking(&mut self, w: &mut BattleWorld, _: EntityRef, t: &mut StateTimers, m: Option<&mut MovementState>) {
-        in_slot(w, self.me, t, m, not_attacking_section)
+        if w.ch(self.me).entity.data.buff_when_not_attacking.is_some() {
+            in_slot(w, self.me, t, m, not_attacking_section)
+        }
     }
 
     fn kamikaze_drain(&mut self, w: &mut BattleWorld, _: EntityRef, t: &mut StateTimers, m: Option<&mut MovementState>) {
-        in_slot(w, self.me, t, m, kamikaze_drain)
+        let c = w.ch(self.me);
+        if c.entity.data.kamikaze_time_ms >= 1 && c.kamikaze_hit_ended {
+            in_slot(w, self.me, t, m, kamikaze_drain)
+        }
     }
 
     fn deploy_end_visit(&mut self, w: &mut BattleWorld, _: EntityRef, t: &mut StateTimers, m: Option<&mut MovementState>) {
@@ -90,7 +97,7 @@ impl StateSetter<BattleWorld> for VisitSetter {
         timers: &mut StateTimers,
         movement: Option<&mut MovementState>,
     ) {
-        in_slot(w, self.me, timers, movement, |w, me| set_state(w, me, new_state));
+        set_state_holding(w, self.me, movement, None, Some(timers), new_state);
     }
 }
 

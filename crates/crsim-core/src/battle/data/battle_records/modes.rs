@@ -231,6 +231,10 @@ impl BattleRecords {
 
     /// The end screen's delay, in milliseconds: every location's, refused if they differ.
     pub fn end_screen_delay_ms(&self) -> Built<i32> {
+        self.decoded.end_screen_delay_ms.get_or_init(|| self.decode_end_screen_delay_ms()).clone()
+    }
+
+    fn decode_end_screen_delay_ms(&self) -> Built<i32> {
         let mut delays = BTreeSet::new();
         for row in self.tables().table(LOCATIONS)?.rows() {
             delays.insert(row.int_value("EndScreenDelay")?);
@@ -245,6 +249,10 @@ impl BattleRecords {
     /// Refuses tables whose locations set a win condition other than `Normal`, the one
     /// crsim plays (every location sets it in 16.635.8 and 17.456.261206).
     pub fn check_win_conditions(&self) -> Built<()> {
+        self.decoded.win_conditions.get_or_init(|| self.decode_win_conditions()).clone()
+    }
+
+    fn decode_win_conditions(&self) -> Built<()> {
         for row in self.tables().table(LOCATIONS)?.rows() {
             let condition = row.string(WIN_CONDITION)?;
             check_argument(condition == NORMAL_WIN_CONDITION, || {

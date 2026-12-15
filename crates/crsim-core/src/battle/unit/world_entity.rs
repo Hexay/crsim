@@ -118,7 +118,7 @@ pub struct WorldEntity {
 impl WorldEntity {
     /// The bare constructor: level, hit points, shield and damage. Targeting, selection and target
     /// view are placeholders here; `construct` is the full constructor.
-    pub fn new(flag_bits: EntityFlags, data: Arc<UnitData>, mut view: GridEntity, level: i32) -> Self {
+    pub fn new(flag_bits: &'static EntityFlags, data: Arc<UnitData>, mut view: GridEntity, level: i32) -> Self {
         view.flag_bits = flag_bits;
         let packed_level = if data.king {
             packed_level::king(level, &data.rarity)

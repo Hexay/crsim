@@ -4,10 +4,9 @@
 use crsim_core::battle::replay::replay_battle;
 use crsim_core::battle::replay::scenario_plan::ScenarioPlan;
 use crsim_core::battle::unit::player_commands::PlayerCommands;
-use crsim_core::battle::unit::standard1v1_battle::Standard1v1Battle;
 use crsim_core::battle::r#match::match_side::MatchSide;
 
-use super::LadderEnv;
+use super::{LadderEnv, template};
 use crate::config::SideSetup;
 use crate::fault::{EnvFault, built, core, env_error};
 use crate::out::Out;
@@ -57,8 +56,9 @@ impl LadderEnv {
         self.setups = args.setups.clone();
         let tables = self.shared.tables.clone();
         let towers = [sides[0].battle_towers(groups[0].clone()), sides[1].battle_towers(groups[1].clone())];
+        let kept = &mut self.template;
         let standard = core(|| {
-            let mut standard = built(Standard1v1Battle::new(&tables, &towers, true));
+            let mut standard = template::battle_for(kept, &tables, &towers);
             standard.world.seed(args.seed);
             // Each player's data is handed over before the decks are dealt: one choice each.
             standard.add_player_data(1);

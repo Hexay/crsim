@@ -44,17 +44,27 @@ impl<W: SelectionChainHost> SelectionChainQueries<'_, W> {
     }
 
     /// The registered views of what a query found, in its order; the list goes back to the index.
-    fn views(&self, found: Option<Vec<EntityRef>>) -> Vec<EntityRef> {
+    /// The answer is a spare list, which `release_candidates` takes back.
+    fn views(&mut self, found: Option<&[EntityRef]>) -> Vec<EntityRef> {
+        let mut result = self.chain.spare.take();
         let Some(found) = found else {
-            return Vec::new();
+            return result;
         };
-        let mut result = Vec::with_capacity(found.len());
-        for &entity in &found {
+        for &entity in found {
             if let Some(view) = self.chain.view(entity) {
                 result.push(view);
             }
         }
-        self.index.release(Some(&found));
+        self.index.release(Some(found));
+        result
+    }
+
+    /// `views(index.query(query))` with the query answered into a spare list.
+    fn query_views(&mut self, query: SpatialQuery) -> Vec<EntityRef> {
+        let mut found = self.chain.spare.take();
+        let lent = self.index.query_into(&*self.world, query, &mut found);
+        let result = self.views(lent.then_some(&found));
+        self.chain.spare.give(found);
         result
     }
 }
@@ -97,15 +107,16 @@ impl<W: SelectionChainHost> TargetViews for SelectionChainQueries<'_, W> {
 
 impl<W: SelectionChainHost> SelectionQueries for SelectionChainQueries<'_, W> {
     fn candidates(&mut self, x: i32, y: i32, radius: i32) -> Vec<EntityRef> {
-        let found = self
-            .index
-            .query(&*self.world, SpatialQuery::target_candidates(x, y, radius));
-        self.views(found)
+        self.query_views(SpatialQuery::target_candidates(x, y, radius))
     }
 
     fn all_candidates(&mut self) -> Vec<EntityRef> {
         let found = self.index.list_query(&*self.world, true);
-        self.views(found)
+        self.views(found.as_deref())
+    }
+
+    fn release_candidates(&mut self, candidates: Vec<EntityRef>) {
+        self.chain.spare.give(candidates);
     }
 
     fn validate(&self, t: &TargetingState, candidate: Option<EntityRef>, mode: i32) -> bool {
@@ -132,11 +143,7 @@ impl<W: SelectionChainHost> SelectionQueries for SelectionChainQueries<'_, W> {
 
 impl<W: SelectionChainHost> multi_target_lookup::Queries for SelectionChainQueries<'_, W> {
     fn lookup_candidates(&mut self, x: i32, y: i32, radius: i32) -> Vec<EntityRef> {
-        let found = self.index.query(
-            &*self.world,
-            SpatialQuery::multi_target_candidates(x, y, radius),
-        );
-        self.views(found)
+        self.query_views(SpatialQuery::multi_target_candidates(x, y, radius))
     }
 }
 

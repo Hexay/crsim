@@ -12,12 +12,27 @@ use crate::pathfinding::state::state_visit_config::StateVisitConfig;
 /// The state visit's call trace; the names are static, so no allocation.
 pub type StateCalls = Vec<Cow<'static, str>>;
 
+/// Where `resume` notes its calls: a `StateCalls` trace, or `()` for a caller that drops the trace.
+pub trait CallSink {
+    fn note(&mut self, call: &'static str);
+}
+
+impl CallSink for StateCalls {
+    fn note(&mut self, call: &'static str) {
+        self.push(Cow::Borrowed(call));
+    }
+}
+
+impl CallSink for () {
+    fn note(&mut self, _call: &'static str) {}
+}
+
 pub fn resume<W: GridEntities + ?Sized>(
     w: &mut W,
     entity: EntityRef,
     config: &StateVisitConfig,
     queries: &StateQueries,
-    chain: &mut StateCalls,
+    chain: &mut impl CallSink,
     setter: &mut impl StateSetter<W>,
 ) {
     resume_with(w, entity, config, queries, chain, |w, e, s| setter.set_state(w, e, s));
@@ -29,7 +44,7 @@ pub fn resume_with<W: GridEntities + ?Sized>(
     entity: EntityRef,
     config: &StateVisitConfig,
     queries: &StateQueries,
-    chain: &mut StateCalls,
+    chain: &mut impl CallSink,
     mut set: impl FnMut(&mut W, EntityRef, i32),
 ) {
     let state = w.grid(entity).state;
@@ -41,7 +56,7 @@ pub fn resume_with<W: GridEntities + ?Sized>(
         return;
     }
     if state == grid_entity_state::CASTING {
-        chain.push("ability_cast_active".into());
+        chain.note("ability_cast_active");
         if !queries.ability_cast_active {
             return;
         }
@@ -49,17 +64,17 @@ pub fn resume_with<W: GridEntities + ?Sized>(
             return;
         }
     }
-    chain.push("may_hold_route".into());
+    chain.note("may_hold_route");
     if queries.may_hold_route {
-        chain.push("grid_route_flag".into());
+        chain.note("grid_route_flag");
         let route_flag = queries.grid_route_flag;
-        chain.push("grid_allows_route".into());
+        chain.note("grid_allows_route");
         if queries.grid_allows_route_with(route_flag) {
             set(w, entity, grid_entity_state::MOVING);
             return;
         }
     }
-    chain.push("has_hit_points".into());
+    chain.note("has_hit_points");
     if queries.has_hit_points {
         set(w, entity, grid_entity_state::STANDING);
         return;
@@ -67,5 +82,5 @@ pub fn resume_with<W: GridEntities + ?Sized>(
     if config.kamikaze || config.king_tower_middle || config.neutral_object {
         return;
     }
-    chain.push("remove".into());
+    chain.note("remove");
 }

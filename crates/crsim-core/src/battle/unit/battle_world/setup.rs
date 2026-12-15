@@ -60,9 +60,9 @@ impl BattleWorld {
             seed: DEFAULT_SEED,
             events: Default::default(),
             champion_views_wanted: false,
-            variable_keys: BTreeMap::new(),
-            variable_starts: BTreeMap::new(),
-            game_tag_index: BTreeMap::new(),
+            variable_keys: Default::default(),
+            variable_starts: Default::default(),
+            game_tag_index: Default::default(),
             game_tag_masks: Vec::new(),
             tick: 0,
             data_row_ids: Vec::new(),
@@ -72,7 +72,7 @@ impl BattleWorld {
             actions: None,
             skip_kamikaze_on_discarded_hit: false,
             reset_charge_during_pushback: false,
-            flag_bits: EntityFlags::default(),
+            flag_bits: &EntityFlags::NONE,
             locks: None,
             claims: BTreeMap::new(),
             ladder: None,
@@ -106,7 +106,7 @@ impl BattleWorld {
     }
 
     pub fn register_variable(&mut self, name: &str, key: i32) {
-        self.variable_keys.insert(name.to_owned(), key);
+        Arc::make_mut(&mut self.variable_keys).insert(name.to_owned(), key);
     }
 
     pub fn variable_key(&self, name: &str) -> Option<i32> {
@@ -225,11 +225,10 @@ impl BattleWorld {
                     )));
                 }
             }
-            self.variable_keys
-                .insert(row.name().to_owned(), row.index());
+            Arc::make_mut(&mut self.variable_keys).insert(row.name().to_owned(), row.index());
             let start = row.int_value("DefaultValue")?;
             if start != 0 {
-                self.variable_starts.insert(row.index(), start);
+                Arc::make_mut(&mut self.variable_starts).insert(row.index(), start);
             }
         }
         for row in tables.table("game_tags")?.rows() {
@@ -251,7 +250,7 @@ impl BattleWorld {
             self.game_tag_masks[index as usize] = mask;
             return;
         }
-        self.game_tag_index.insert(name.to_owned(), self.game_tag_masks.len() as i32);
+        Arc::make_mut(&mut self.game_tag_index).insert(name.to_owned(), self.game_tag_masks.len() as i32);
         self.game_tag_masks.push(mask);
     }
 

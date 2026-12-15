@@ -1,7 +1,6 @@
 //! crsim-bench's measurements: the tick benchmark's op (build the case's battle, step it to its
 //! horizon or the match end, observe nothing, draw log off) over the corpus, and fork cost.
 
-pub mod alloc;
 pub mod build;
 pub mod fork;
 pub mod mem;

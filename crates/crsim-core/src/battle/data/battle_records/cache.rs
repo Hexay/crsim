@@ -4,13 +4,16 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
+use rustc_hash::FxBuildHasher;
+
 use crate::battle::data::failure::Built;
 
-pub struct RecordCache<T>(Mutex<HashMap<String, Built<Arc<T>>>>);
+/// Looked up by name only, never iterated, so a fast hasher is safe.
+pub struct RecordCache<T>(Mutex<HashMap<String, Built<Arc<T>>, FxBuildHasher>>);
 
 impl<T> Default for RecordCache<T> {
     fn default() -> Self {
-        RecordCache(Mutex::new(HashMap::new()))
+        RecordCache(Mutex::new(HashMap::default()))
     }
 }
 

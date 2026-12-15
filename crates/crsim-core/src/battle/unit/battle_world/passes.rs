@@ -42,10 +42,12 @@ impl BattleWorld {
             }
             self.we_mut(entity).listed_pass = pass;
         }
-        let (present, arrivals) = (self.present.clone(), self.arrivals.clone());
+        // Taken out, not cloned: the candidate pass reads only the lists it is handed.
+        let (present, arrivals) = (std::mem::take(&mut self.present), std::mem::take(&mut self.arrivals));
         for &entity in &present {
             world_entity::register_candidates_pass(self, entity, &present, &arrivals, pass);
         }
+        (self.present, self.arrivals) = (present, arrivals);
         self.index.rebuild(&SlotViews(&self.slots), &self.views);
         projectile_deflection::index_deflectors(self, snapshot);
         let grid = Arc::make_mut(&mut self.grid);

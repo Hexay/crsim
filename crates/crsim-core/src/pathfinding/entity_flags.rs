@@ -3,6 +3,7 @@
 
 use crsim_tables::battle::data::game_table::GameTable;
 use crsim_tables::battle::data::game_tables::GameTables;
+use std::sync::Mutex;
 
 macro_rules! entity_flags {
     ($($field:ident = $tag:literal),* $(,)?) => {
@@ -71,12 +72,21 @@ entity_flags! {
 
 impl EntityFlags {
     /// Panics when the tables have no game_tags table
-    /// or lack a tag the battle reads.
-    pub fn of(tables: &GameTables) -> EntityFlags {
+    /// or lack a tag the battle reads. Interned: every entity holds a pointer, not 41 words (one
+    /// leaked value per distinct tag set, a handful per process).
+    pub fn of(tables: &GameTables) -> &'static EntityFlags {
+        static INTERNED: Mutex<Vec<&'static EntityFlags>> = Mutex::new(Vec::new());
         let tags = tables
             .table("game_tags")
             .unwrap_or_else(|e| panic!("{e}"));
-        EntityFlags::from_table(Some(tags))
+        let bits = EntityFlags::from_table(Some(tags));
+        let mut interned = INTERNED.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(&known) = interned.iter().find(|&&known| *known == bits) {
+            return known;
+        }
+        let leaked: &'static EntityFlags = Box::leak(Box::new(bits));
+        interned.push(leaked);
+        leaked
     }
 
     pub fn keeps_targeting_off(&self) -> i64 {

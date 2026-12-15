@@ -23,13 +23,12 @@ fn unit(state: i32, deploy_countdown: i32) -> (GridArena, EntityRef) {
 }
 
 fn resume(w: &mut GridArena, entity: EntityRef, queries: &StateQueries) {
-    let mut calls = Vec::new();
     resume_helper::resume(
         w,
         entity,
         &StateVisitConfig::for_ground_unit(1000),
         queries,
-        &mut calls,
+        &mut (),
         &mut state_setter::direct(),
     );
 }

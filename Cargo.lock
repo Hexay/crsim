@@ -162,6 +162,7 @@ version = "0.1.0"
 dependencies = [
  "crsim-tables",
  "indexmap",
+ "rustc-hash",
  "serde",
  "serde_json",
  "zstd",
@@ -175,6 +176,7 @@ dependencies = [
  "crsim-tables",
  "mimalloc",
  "rayon",
+ "rustc-hash",
  "serde_json",
  "sha2",
 ]

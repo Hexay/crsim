@@ -56,7 +56,7 @@ pub fn speed_budget(entity: &SpeedInputs, config: &SpeedConfig, globals: &SpeedG
     if entity.has_targeting_component && entity.special_load_pending != 0 {
         return 0;
     }
-    let speed = speed_modifier(&entity.modifier_percents, config.speed);
+    let speed = speed_modifier(entity.modifier_percents, config.speed);
     if !entity.has_movement_component || entity.charge_progress < MovementState::CHARGE_COMPLETE {
         return speed;
     }

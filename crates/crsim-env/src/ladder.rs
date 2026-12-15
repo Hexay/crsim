@@ -10,6 +10,7 @@ mod give;
 mod plays;
 pub mod records;
 mod reset;
+mod template;
 
 pub use checks::check_slot_flags;
 pub use reset::ResetArgs;
@@ -73,6 +74,8 @@ pub struct LadderEnv {
     pub(crate) replay_setup: bool,
     pub(crate) action_log: Vec<i32>,
     pub(crate) standard: Option<Standard1v1Battle>,
+    /// Shared with forks; not episode state.
+    pub(crate) template: Option<Arc<template::Template>>,
     pub(crate) commands: PlayerCommands,
     pub(crate) given_cards: HashMap<String, String>,
     pub(crate) given_at: HashMap<String, Given>,
@@ -136,6 +139,7 @@ impl LadderEnv {
             replay_setup: false,
             action_log: Vec::new(),
             standard: None,
+            template: None,
             commands: PlayerCommands::default(),
             given_cards: HashMap::new(),
             given_at: HashMap::new(),

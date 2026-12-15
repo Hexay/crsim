@@ -6,8 +6,10 @@
 //! TargetingQueries answers.
 
 mod queries;
+mod spare;
 
 pub use queries::SelectionChainQueries;
+use spare::SpareLists;
 
 use std::collections::BTreeSet;
 
@@ -124,6 +126,7 @@ pub struct SelectionChain {
     pub outcome: TargetingOutcome,
     selection_done: bool,
     selection_result: Option<EntityRef>,
+    spare: SpareLists,
 }
 
 impl SelectionChain {
@@ -154,6 +157,7 @@ impl SelectionChain {
             outcome: TargetingOutcome::default(),
             selection_done: false,
             selection_result: None,
+            spare: SpareLists::default(),
         }
     }
 

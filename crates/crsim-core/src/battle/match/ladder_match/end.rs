@@ -166,22 +166,18 @@ impl LadderMatch {
         if !Self::king_alive(w, other) {
             return 3;
         }
-        let mut princess_towers = 0;
-        for tower in Self::listed_princess_towers(w, other) {
-            if w.is_listed(tower) {
-                princess_towers += 1;
-            }
-        }
+        Self::cache_princess_towers(w, other);
+        let towers = w.ladder().listed_princess_towers[other as usize].as_deref().unwrap_or_default();
+        let princess_towers = towers.iter().filter(|&&tower| w.is_listed(tower)).count() as i32;
         2 - princess_towers.min(2)
     }
 
-    fn listed_princess_towers(w: &mut impl LadderWorld, side: i32) -> Vec<EntityRef> {
-        if let Some(towers) = &w.ladder().listed_princess_towers[side as usize] {
-            return towers.clone();
+    /// Lists the side's princess towers the first time it is asked (`listed_princess_towers`).
+    fn cache_princess_towers(w: &mut impl LadderWorld, side: i32) {
+        if w.ladder().listed_princess_towers[side as usize].is_none() {
+            let towers = Self::princess_towers(w, side);
+            w.ladder_mut().listed_princess_towers[side as usize] = Some(towers);
         }
-        let towers = Self::princess_towers(w, side);
-        w.ladder_mut().listed_princess_towers[side as usize] = Some(towers.clone());
-        towers
     }
 
     pub(super) fn king(w: &mut impl LadderWorld, side: i32) -> EntityRef {

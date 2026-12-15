@@ -91,7 +91,7 @@ impl CardRecords {
                 return Ok(Some(linked));
             }
         }
-        Ok(self.card(records, name)?.champion().cloned())
+        Ok(records.card(name)?.champion().cloned())
     }
 
     /// Whether a card is a troop card: a row of the characters' cards.

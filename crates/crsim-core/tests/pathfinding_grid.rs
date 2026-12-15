@@ -9,6 +9,8 @@ mod lanes;
 mod search;
 #[path = "pathfinding_grid/search_buffers.rs"]
 mod search_buffers;
+#[path = "pathfinding_grid/search_equiv.rs"]
+mod search_equiv;
 #[path = "pathfinding_grid/wrapper.rs"]
 mod wrapper;
 

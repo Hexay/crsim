@@ -17,7 +17,14 @@ pub fn evaluate<E: ExpressionEnvironment + ?Sized>(
         return code[1];
     }
     let depth = usize::try_from(expression.max_depth().max(1)).expect("depth is positive");
-    let mut stack = vec![0i32; depth];
+    let mut small = [0i32; 16];
+    let mut large = Vec::new();
+    let stack: &mut [i32] = if depth <= small.len() {
+        &mut small[..depth]
+    } else {
+        large.resize(depth, 0);
+        &mut large
+    };
     let mut top = 0usize;
     let mut i = 0usize;
     while i < code.len() {
@@ -31,13 +38,14 @@ pub fn evaluate<E: ExpressionEnvironment + ?Sized>(
             op::BUILTIN | op::CALL => {
                 let id = code[i + 1];
                 let count = usize::try_from(code[i + 2]).expect("argument count is negative");
-                let arguments = stack[top - count..top].to_vec();
-                top -= count;
-                stack[top] = if word == op::BUILTIN {
-                    builtins::call(id, &arguments)
+                let arguments = &stack[top - count..top];
+                let result = if word == op::BUILTIN {
+                    builtins::call(id, arguments)
                 } else {
-                    environment.call(id, &arguments)
+                    environment.call(id, arguments)
                 };
+                top -= count;
+                stack[top] = result;
                 top += 1;
                 i += 3;
             }

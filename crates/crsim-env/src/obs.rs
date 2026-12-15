@@ -152,7 +152,7 @@ impl LadderEnv {
             o[H_DECK_EVOLUTION + k] = if unknown { -1 } else { own.evolution_count(k as i32) };
         }
         for (k, &index) in slots.iter().enumerate().take(len::HAND_SLOTS) {
-            o[H_HAND_FORM + k] = if index == Hand::EMPTY { 0 } else { own.item(index).field };
+            o[H_HAND_FORM + k] = if index == Hand::EMPTY { 0 } else { own.item_field(index) };
         }
         let deck_len = deck.len();
         self.ability_rows(o, seat, tick);

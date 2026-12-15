@@ -85,6 +85,7 @@ impl PlayerCommands {
             run_tick,
             expires_tick: tick + PROMISE_TICKS,
             cost: tried.cost,
+            play: Default::default(),
         });
         Giving { refusal: Refusal::None, code: 0, given_tick, run_tick, cost: tried.cost, x: px, y: py }
     }
@@ -137,6 +138,7 @@ impl PlayerCommands {
             run_tick: tried.run_tick,
             expires_tick: battle.battle.tick() + PROMISE_TICKS,
             cost: tried.cost,
+            play: Default::default(),
         });
     }
 

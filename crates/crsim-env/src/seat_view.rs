@@ -1,8 +1,10 @@
 //! What a seat's screen shows of the world: which entities it draws, which as a tunnelling trail,
 //! and whose health bar.
 
-use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
+
+// Every map here is looked up, never iterated, so a fast hasher is safe.
+use rustc_hash::{FxHashMap, FxHashSet};
 
 use crsim_core::battle::unit::battle_world::BattleWorld;
 use crsim_core::battle::unit::character_entity as hiding;
@@ -41,13 +43,13 @@ enum Rule {
 /// The tables' health bar rules, shared by every env of the tables.
 #[derive(Debug, Default)]
 pub struct BarRules {
-    rules: HashMap<String, Rule>,
-    hide_while_running: HashSet<String>,
+    rules: FxHashMap<String, Rule>,
+    hide_while_running: FxHashSet<String>,
 }
 
 impl BarRules {
     pub fn new(tables: &GameTables) -> Self {
-        let mut rules = HashMap::new();
+        let mut rules = FxHashMap::default();
         let names = tables.table_names();
         for table in ["buildings", "characters"] {
             if !names.iter().any(|n| n == table) {
@@ -65,7 +67,7 @@ impl BarRules {
                 rules.insert(row.name().to_owned(), rule);
             }
         }
-        let mut hide_while_running = HashSet::new();
+        let mut hide_while_running = FxHashSet::default();
         for name in tables.action_names() {
             let action = tables.action(&name).expect("a listed action");
             if action.fields().path("HideHealthbarWhileRolling").as_boolean_or(false) {
@@ -93,13 +95,13 @@ fn builds_health_bar(actions: Option<crsim_tables::jnode::JNode<'_>>) -> bool {
 #[derive(Clone, Debug)]
 pub struct Bars {
     rules: Arc<BarRules>,
-    damaged: HashSet<i32>,
-    shields: HashMap<i32, i32>,
+    damaged: FxHashSet<i32>,
+    shields: FxHashMap<i32, i32>,
 }
 
 impl Bars {
     pub fn new(rules: Arc<BarRules>) -> Self {
-        Bars { rules, damaged: HashSet::new(), shields: HashMap::new() }
+        Bars { rules, damaged: FxHashSet::default(), shields: FxHashMap::default() }
     }
 
     pub fn clear(&mut self) {

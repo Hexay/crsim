@@ -92,7 +92,7 @@ pub fn resume(w: &mut BattleWorld, me: EntityRef) {
     let queries = w.ch_mut(me).state_queries();
     ce::with_setter(w, me, None, None, |w, setter, host| {
         let mut bound = setter.with_host(host);
-        resume_helper::resume(w, me, &config, &queries, &mut Vec::new(), &mut bound);
+        resume_helper::resume(w, me, &config, &queries, &mut (), &mut bound);
     });
 }
 

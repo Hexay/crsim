@@ -2,6 +2,7 @@
 
 use crate::pathfinding::grid::route_search::Buffers;
 use crate::pathfinding::grid_entities::EntityRef;
+use crate::pathfinding::index_neighbour_query::NeighbourSpare;
 
 #[derive(Default)]
 pub struct Scratch {
@@ -10,8 +11,8 @@ pub struct Scratch {
     pub search: Option<Buffers>,
     /// `NeighbourStates`' storage; each snapshot clears it first.
     pub neighbours: Vec<(EntityRef, i32, bool)>,
-    /// The movement chains' `IndexNeighbourQuery` answer lists; each query clears one first.
-    pub neighbour_lists: Vec<Vec<EntityRef>>,
+    /// The movement chains' `IndexNeighbourQuery` storage; each query clears what it takes.
+    pub neighbour_lists: NeighbourSpare,
 }
 
 impl Clone for Scratch {

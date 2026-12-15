@@ -1,5 +1,6 @@
 //! `select_endpoint` for routing's own arguments (every cell accepted, no visitor), asking only cells that
-//! can win: per row the in-range columns by bisection, then outward from the unit's column.
+//! can win: rows outward from the unit's row, per row the in-range columns by bisection, then outward
+//! from the unit's column.
 
 use super::super::cell_predicate::CellPredicate;
 use super::super::target_distance_squared::TargetDistanceSquared;
@@ -33,7 +34,7 @@ pub fn select_endpoint_in_bounds(
     let high_row = (target_row + extent).min(height - 1);
     let use_water_rank = !avoidance_rule_flag || !flying_no_water;
     let use_overlay_rank = !avoidance_rule_flag && ground_avoid_buildings;
-    if low_col > high_col {
+    if low_col > high_col || low_row > high_row {
         return -1;
     }
     let left_to_right = unit_x < width * (CELL_UNITS / 2);
@@ -56,9 +57,32 @@ pub fn select_endpoint_in_bounds(
     let mut best = -1;
     let mut best_rank = 0;
     let mut best_distance = i32::MAX;
-    for row in low_row..=high_row {
-        let row_dy = (centre(row) - unit_y) * (centre(row) - unit_y);
-        if best_rank == RANK_PLAIN && row_dy >= best_distance {
+    let mut best_row = i32::MAX;
+    let dy_squared = |row: i32| (centre(row) - unit_y) * (centre(row) - unit_y);
+    // Rows outward from the unit's (dy grows along each side), so a plain best ends a side early;
+    // ties then go to the lower row, which the full scan meets first.
+    let pivot = unit_y.div_euclid(CELL_UNITS).clamp(low_row, high_row);
+    let (mut below, mut above) = (pivot, pivot + 1);
+    while below >= low_row || above <= high_row {
+        let take_below =
+            above > high_row || (below >= low_row && dy_squared(below) <= dy_squared(above));
+        let row = if take_below { below } else { above };
+        let row_dy = dy_squared(row);
+        if best_rank == RANK_PLAIN && row_dy > best_distance {
+            if take_below {
+                below = low_row - 1;
+            } else {
+                above = high_row + 1;
+            }
+            continue;
+        }
+        if take_below {
+            below -= 1;
+        } else {
+            above += 1;
+        }
+        // Only a cell straight across from the unit can tie, and only from an earlier row.
+        if best_rank == RANK_PLAIN && row_dy == best_distance && row > best_row {
             continue;
         }
         if !in_range(nearest_to_target, row) {
@@ -88,7 +112,9 @@ pub fn select_endpoint_in_bounds(
                 right += 1;
             }
             let distance = distance_at(col);
-            if best_rank == RANK_PLAIN && distance >= best_distance {
+            if best_rank == RANK_PLAIN
+                && (distance > best_distance || (distance == best_distance && row > best_row))
+            {
                 break;
             }
             let cell_rank = rank(col, row);
@@ -101,11 +127,14 @@ pub fn select_endpoint_in_bounds(
             }
         }
         if let Some((col, cell_rank, distance)) = row_best
-            && (cell_rank > best_rank || (cell_rank == best_rank && distance < best_distance))
+            && (cell_rank > best_rank
+                || (cell_rank == best_rank
+                    && (distance < best_distance || (distance == best_distance && row < best_row))))
         {
             best = (col << 16) | row;
             best_rank = cell_rank;
             best_distance = distance;
+            best_row = row;
         }
     }
     if best_distance == i32::MAX {

@@ -63,18 +63,13 @@ pub fn rasterize(
 }
 
 /// Rebuilds the overlay from the match's entities, which must be in creation order (the per-side
-/// hash folds ids in that order). Returns the footprints stamped, in entity order.
-pub fn build_overlay(
-    grid: &mut CellGrid,
-    entities: &[EntityRef],
-    world: &impl GridEntities,
-) -> Vec<i32> {
-    grid.footprints = Vec::new();
-    let mut stamped = Vec::new();
+/// hash folds ids in that order). The footprints stamped are `grid.footprints`, in entity order.
+pub fn build_overlay(grid: &mut CellGrid, entities: &[EntityRef], world: &impl GridEntities) {
+    grid.footprints.clear();
     let mut hashes = [0i32; SIDES];
     if grid.dynamic_enabled() == 0 {
         update_flags(grid, hashes);
-        return stamped;
+        return;
     }
     grid.footprint_counter = 0;
     grid.active = 1;
@@ -88,9 +83,7 @@ pub fn build_overlay(
         }
         let radius = entity.collision_radius;
         let building_cost = grid.building_cost;
-        if let Some(packed) = rasterize(grid, entity.x, entity.y, radius, radius, building_cost) {
-            stamped.push(packed);
-        }
+        rasterize(grid, entity.x, entity.y, radius, radius, building_cost);
         // 2v2 sides 2, 3 hash into their team's (world_entity::team); neutral and -1 stay unhashed.
         let side = if entity.side == 2 || entity.side == 3 { entity.side - 2 } else { entity.side };
         if (side as u32) <= (SIDES as u32 - 1) {
@@ -102,7 +95,6 @@ pub fn build_overlay(
         }
     }
     update_flags(grid, hashes);
-    stamped
 }
 
 fn update_flags(grid: &mut CellGrid, hashes: [i32; SIDES]) {

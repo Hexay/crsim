@@ -7,7 +7,6 @@
 
 mod answers;
 
-use crate::pathfinding::entity_flags::EntityFlags;
 use crate::pathfinding::grid::cell_costs::CellCosts;
 use crate::pathfinding::grid::cell_grid::CellGrid;
 use crate::pathfinding::grid::route_search::Buffers;
@@ -141,7 +140,7 @@ impl<'a, S> GridMovementQueries<'a, S> {
     }
 
     /// Read live; the targeting component is said to be there only while it is on.
-    fn speed_inputs<W: GridEntities + ?Sized>(&self, w: &W, m: &MovementState) -> SpeedInputs {
+    fn speed_inputs<W: GridEntities + ?Sized>(&self, w: &W, m: &MovementState) -> SpeedInputs<'_> {
         let entity = w.grid(self.owner);
         let targeting = &*self.targeting;
         SpeedInputs {
@@ -153,7 +152,7 @@ impl<'a, S> GridMovementQueries<'a, S> {
             resume_delay_ms: targeting.resume_delay_ms,
             special_load_pending: if targeting.special_load_pending { 1 } else { 0 },
             block_countdown_ms: entity.block_countdown_ms,
-            modifier_percents: self.speed_percents.clone(),
+            modifier_percents: &self.speed_percents,
             has_movement_component: true,
             charge_progress: m.charge_progress,
         }
@@ -162,7 +161,7 @@ impl<'a, S> GridMovementQueries<'a, S> {
 
 /// Never while either force tag is in the tag word, else as the row says.
 fn hovers(entity: &GridEntity, config: &MovementConfig) -> bool {
-    let bits: EntityFlags = entity.flag_bits;
+    let bits = entity.flag_bits;
     let forced = bits.force_is_air() | bits.force_is_ground();
     (entity.flags & forced) == 0 && config.hovering
 }

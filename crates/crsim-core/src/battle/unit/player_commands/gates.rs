@@ -68,14 +68,15 @@ impl PlayerCommands {
         if gate != 0 {
             return refused(play_refusal(gate), gate, given_tick, run_tick, 0);
         }
-        let card = battle.world.ladder.as_ref().expect("a match").side(side).deck()[deck_index as usize].clone();
+        let card = &battle.world.ladder.as_ref().expect("a match").side(side).deck()[deck_index as usize];
+        let (mirror, variant, card_name) = (card.mirror, card.variant.is_some(), card.name.clone());
         let promised = self.promised_split(battle, side);
         let kind;
         let cost;
         let search_card;
         let mut item_card = None;
         let mut option = -1;
-        if card.mirror {
+        if mirror {
             kind = Kind::Mirror;
             let built = self.mirror_item(battle, side, deck_index, level, name);
             let given_fs = battle.given_repeats(name);
@@ -109,11 +110,11 @@ impl PlayerCommands {
                 }
                 item_card = Some(self.records_card(battle, &repeats.name));
             }
-        } else if card.variant.is_some() {
+        } else if variant {
             kind = Kind::Variant;
             let ladder = battle.world.ladder.as_ref().expect("a match");
-            option = ladder.pick_option(side, &card.name, promised[0]);
-            if promised[1] > 0 && ladder.pick_option(side, &card.name, promised[0] + promised[1]) != option {
+            option = ladder.pick_option(side, &card_name, promised[0]);
+            if promised[1] > 0 && ladder.pick_option(side, &card_name, promised[0] + promised[1]) != option {
                 refuse(format!(
                     "{name}: a variant card's option that the expiry of a refused play's promise \
                      decides, at a tick not traced, is not modelled"
@@ -124,9 +125,11 @@ impl PlayerCommands {
             search_card = Some(self.records_card(battle, &item.spell));
         } else {
             kind = Kind::Card;
-            let item = battle.world.ladder.as_ref().expect("a match").item(side, deck_index);
-            cost = item.cost;
-            let row = if item.field != 0 { &item.spell.name } else { &card.name };
+            let own = battle.world.ladder.as_ref().expect("a match").side(side);
+            let field = own.item_field(deck_index);
+            let spell = own.deck()[deck_index as usize].form_row(field);
+            cost = spell.cost;
+            let row = if field != 0 { &spell.name } else { &card_name };
             search_card = Some(self.records_card(battle, row));
         }
         let covered = self.covers(battle, side, cost, promised[0]);
@@ -211,7 +214,7 @@ impl PlayerCommands {
         if command.kind == Kind::Ability {
             return Standing::Released;
         }
-        let Some(play) = self.find_play(battle, &command.name) else {
+        let Some(play) = self.command_play(battle, command) else {
             return Standing::Waiting;
         };
         if play.match_code == 0 && play.result.as_ref().is_some_and(|r| r.placed()) {
@@ -252,6 +255,17 @@ impl PlayerCommands {
 
     pub(super) fn find_play<'b>(&self, battle: &'b Standard1v1Battle, name: &str) -> Option<&'b Play> {
         battle.book.plays.iter().find(|p| p.name == name)
+    }
+
+    /// `find_play(command.name)` through the command's hint; the first match stays first as plays only grow.
+    fn command_play<'b>(&self, battle: &'b Standard1v1Battle, command: &Given) -> Option<&'b Play> {
+        let plays = &battle.book.plays;
+        if let Some(play) = command.play.get().and_then(|i| plays.get(i)).filter(|p| p.name == command.name) {
+            return Some(play);
+        }
+        let index = plays.iter().position(|p| p.name == command.name)?;
+        command.play.set(index);
+        Some(&plays[index])
     }
 
     pub(super) fn play_named<'b>(&self, battle: &'b Standard1v1Battle, name: &str) -> &'b Play {

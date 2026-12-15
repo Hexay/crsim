@@ -73,11 +73,32 @@ pub fn cost_lookup<'a>(
     lane: i32,
     water_permission: bool,
     alternate_water_permission: bool,
-) -> impl Fn(i32, i32) -> i32 + 'a {
-    let width = grid.width;
-    let height = grid.height;
-    let costs = *costs;
-    move |col, row| {
+) -> impl CellCostLookup + 'a {
+    GridCostLookup {
+        grid,
+        costs: *costs,
+        state,
+        lane,
+        water_permission,
+        alternate_water_permission,
+    }
+}
+
+/// `cost_lookup`'s answer: a struct rather than a closure so the route search can inline it.
+struct GridCostLookup<'a> {
+    grid: &'a CellGrid,
+    costs: CellCosts,
+    state: i32,
+    lane: i32,
+    water_permission: bool,
+    alternate_water_permission: bool,
+}
+
+impl CellCostLookup for GridCostLookup<'_> {
+    #[inline]
+    fn cost(&self, col: i32, row: i32) -> i32 {
+        let grid = self.grid;
+        let (width, height) = (grid.width, grid.height);
         let inside = col >= 0 && row >= 0 && col < width && row < height;
         let tile_bits = if inside { grid.tiles(col, row) } else { 0 };
         let occlusion_cost = if inside {
@@ -91,12 +112,12 @@ pub fn cost_lookup<'a>(
             col,
             row,
             tile_bits,
-            &costs,
+            &self.costs,
             true,
-            water_permission,
-            alternate_water_permission,
-            state,
-            lane,
+            self.water_permission,
+            self.alternate_water_permission,
+            self.state,
+            self.lane,
             grid.active != 0,
             occlusion_cost,
         )

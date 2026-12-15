@@ -13,6 +13,8 @@ mod unmodelled;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
+use rustc_hash::FxBuildHasher;
+
 use crsim_tables::battle::data::game_row::GameRow;
 use crsim_tables::battle::data::game_tables::GameTables;
 
@@ -28,8 +30,8 @@ const CHARACTER_ABILITIES: &str = "character_abilities";
 
 #[derive(Debug, Default)]
 pub struct UnitRecords {
-    /// Each unit row built so far, by name; a failed build is not kept.
-    units: Mutex<HashMap<String, Arc<UnitData>>>,
+    /// Each unit row built so far, by name; a failed build is not kept. Lookup only (fast hasher).
+    units: Mutex<HashMap<String, Arc<UnitData>, FxBuildHasher>>,
 }
 
 impl UnitRecords {

@@ -8,6 +8,7 @@ mod gates;
 mod give;
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 use crate::battle::deploy::deploy_card::DeployCard;
 use crate::battle::unit::standard1v1_battle::Standard1v1Battle;
@@ -81,7 +82,38 @@ pub struct Given {
     pub run_tick: i32,
     pub expires_tick: i32,
     pub cost: i32,
+    /// Where its play sits in the append-only `book.plays` once found (`standing` asks often).
+    pub play: PlayHint,
 }
+
+/// A memo, not state: every hint equals every other, so two commands that differ only here are equal.
+#[derive(Debug, Default)]
+pub struct PlayHint(AtomicU32);
+
+impl PlayHint {
+    /// The index found last, if any (stored as index + 1, 0 for none).
+    fn get(&self) -> Option<usize> {
+        (self.0.load(Ordering::Relaxed) as usize).checked_sub(1)
+    }
+
+    fn set(&self, index: usize) {
+        self.0.store(index as u32 + 1, Ordering::Relaxed);
+    }
+}
+
+impl Clone for PlayHint {
+    fn clone(&self) -> Self {
+        PlayHint(AtomicU32::new(self.0.load(Ordering::Relaxed)))
+    }
+}
+
+impl PartialEq for PlayHint {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for PlayHint {}
 
 /// A promise's standing.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

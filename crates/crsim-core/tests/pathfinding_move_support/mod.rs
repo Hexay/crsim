@@ -26,9 +26,9 @@ use super::stub::StubMovementQueries;
 pub use common::no_tables;
 
 /// The tag bits of the game tables.
-pub fn bits() -> EntityFlags {
-    static BITS: OnceLock<EntityFlags> = OnceLock::new();
-    *BITS.get_or_init(|| {
+pub fn bits() -> &'static EntityFlags {
+    static BITS: OnceLock<&'static EntityFlags> = OnceLock::new();
+    BITS.get_or_init(|| {
         EntityFlags::of(&GameTables::load(&common::tables_dir()).expect("tables load"))
     })
 }

@@ -85,13 +85,12 @@ pub fn visit_targeting(w: &mut BattleWorld, me: EntityRef) {
     }
     if outcome.resume_requested {
         let mut host = TowerSetterHost { targeting: Some(&mut targeting) };
-        let mut calls = Vec::new();
         resume_helper::resume(
             &mut WorldViews::new(w),
             me,
             &config,
             &queries,
-            &mut calls,
+            &mut (),
             &mut setter.with_host(&mut host),
         );
     }

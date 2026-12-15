@@ -85,14 +85,18 @@ impl MatchSide {
     /// The item a play of a deck card carries: evolved once its count is reached, else the hero
     /// form in a hero slot, else the basic form.
     pub fn item(&self, index: i32) -> EvolutionItem {
-        let field = if self.evolved(index) {
+        self.item_as(index, self.item_field(index))
+    }
+
+    /// `item(index).field` without building the item.
+    pub fn item_field(&self, index: i32) -> i32 {
+        if self.evolved(index) {
             EvolutionItem::EVOLVED
         } else if (self.slot_flags[index as usize] & Self::HERO_SLOT) != 0 {
             EvolutionItem::HERO
         } else {
             0
-        };
-        self.item_as(index, field)
+        }
     }
 
     /// The item of a play whose evolution field is given: the card's form of that kind, else the

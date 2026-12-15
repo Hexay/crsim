@@ -105,9 +105,10 @@ pub struct BattleWorld {
     pub seed: i32,
     pub events: WorldEvents,
     pub champion_views_wanted: bool,
-    pub variable_keys: BTreeMap<String, i32>,
-    pub variable_starts: BTreeMap<i32, i32>,
-    pub game_tag_index: BTreeMap<String, i32>,
+    /// Written while the world is declared, then shared by its clones (forks, reset templates).
+    pub variable_keys: Arc<BTreeMap<String, i32>>,
+    pub variable_starts: Arc<BTreeMap<i32, i32>>,
+    pub game_tag_index: Arc<BTreeMap<String, i32>>,
     pub game_tag_masks: Vec<i64>,
     pub tick: i32,
     pub data_row_ids: Vec<i32>,
@@ -118,7 +119,7 @@ pub struct BattleWorld {
     pub skip_kamikaze_on_discarded_hit: bool,
     /// The loaded global, kept beside `movement_globals`.
     pub reset_charge_during_pushback: bool,
-    pub flag_bits: EntityFlags,
+    pub flag_bits: &'static EntityFlags,
     /// None until the first collector's step makes them (`locks()`).
     pub locks: Option<TargetLocks>,
     /// Client 17.456: the tick each target claimed by an ActionClaimLocksOnResolvedGameObjects is held to.
