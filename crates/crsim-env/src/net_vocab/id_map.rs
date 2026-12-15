@@ -155,16 +155,16 @@ mod tests {
     use super::*;
     use crate::schema::names::{entity_fields, header_fields};
 
-    /// The learner's header id fields: the map must rewrite exactly these.
-    const CRRL_ID_FIELDS: [&str; 9] = ["hand_card", "next_card", "deck", "enemy_seen", "pending_card",
-                                       "ability_champion", "enemy_play_card", "enemy_play_cast", "queue"];
+    /// The header fields that hold a row id: the map must rewrite exactly these.
+    const ID_FIELDS: [&str; 9] = ["hand_card", "next_card", "deck", "enemy_seen", "pending_card",
+                                  "ability_champion", "enemy_play_card", "enemy_play_cast", "queue"];
 
     #[test]
-    fn header_ids_are_crrls_id_fields() {
+    fn header_ids_are_the_id_fields() {
         let named: Vec<usize> = header_fields()
             .iter()
             .enumerate()
-            .filter(|(_, f)| CRRL_ID_FIELDS.contains(&f.as_str()))
+            .filter(|(_, f)| ID_FIELDS.contains(&f.as_str()))
             .map(|(i, _)| i)
             .collect();
         let mut ours: Vec<usize> = IdMap::header_indices().collect();

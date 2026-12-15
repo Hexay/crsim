@@ -4,7 +4,7 @@
 
 **C**lash **R**oyale **Sim**ulator
 
-[Quick Start](#quick-start) • [Features](#features) • [Crates](#crates) • [Contributing](#contributing)
+[Quick Start](#quick-start) • [Python](#python) • [Features](#features) • [Crates](#crates) • [Contributing](#contributing)
 
 </div>
 
@@ -58,14 +58,17 @@ Checked items are implemented, but not all of them match the game everywhere yet
 
 ## Quick Start
 
-You need Linux (other platforms are untested) and [Rust](https://rustup.rs/) 1.85 or newer. crsim ships no game data: it reads a data
-version's tables as JSON from `~/.crsim/tables/<data version>/` (for example `~/.crsim/tables/17.456.261210/`),
-which you build from your own copy of the game's files.
+You need Linux (other platforms are untested) and [Rust](https://rustup.rs/) 1.85 or newer. crsim ships no game data:
+`crsim-fetch` downloads a data version's files from the game's public asset CDN and builds its tables as JSON in
+`~/.crsim/tables/<data version>/` (about 1,000 files and a minute or two; downloads are cached in `~/.crsim/cache`).
 
 ```sh
 git clone https://github.com/Hexay/crsim.git
 cd crsim
 cargo build --profile conform
+
+target/conform/crsim-fetch versions                # the data versions it knows
+target/conform/crsim-fetch tables 17.456.261210    # -> ~/.crsim/tables/17.456.261210/
 
 T=~/.crsim/tables/17.456.261210
 
@@ -81,10 +84,40 @@ target/conform/crsim-arena --tables $T --a planner --b heuristic --games 200
 
 The `conform` profile is release with overflow checks on. Use `--profile fast` for throughput runs.
 
+## Python
+
+The `crsim` Python package wraps the reinforcement learning environment, the root search and the bots. It steps a
+vector of battles on a native thread pool and exposes observations, action masks, rewards and infos as numpy arrays
+without copying. You need Python 3.10+ and the tables above:
+
+```sh
+pip install ./crates/crsim-py      # for development: pip install maturin && maturin develop --release -m crates/crsim-py/Cargo.toml
+```
+
+```python
+import numpy as np
+import crsim
+
+deck = ["Knight", "Archer", "Fireball", "Arrows", "Giant", "Musketeer", "MiniPekka", "Valkyrie"]
+v = crsim.VectorBattle(64, threads=8)            # tables: CRSIM_TABLES, or tables="17.456.261210" / a folder
+v.reset(list(range(64)), deck, deck)
+rng = np.random.default_rng(0)
+for _ in range(1000):
+    v.step(crsim.random_actions(v.masks, rng))   # actions (64, 2); v.rewards is +1/-1/0 when v.dones is set
+```
+
+Each battle has two seats, and each seat sees the arena from its own side. Action 0 waits; the others play a hand card
+on a tile or use a champion's ability (`v.schema.play(slot, col, row)`), and `v.schema` names every observation field.
+Save `v.metadata` with your checkpoints: `v.check_metadata(saved)` refuses one whose schema or card ids differ.
+`crsim.Bot("heuristic")` plays a seat as a scripted opponent and `crsim.gumbel_search` runs a root search guided by your
+network. `crates/crsim-py/examples/random_agent.py` plays N games and prints the win rate; `pytest crates/crsim-py/tests`
+runs the tests (the ones that need tables skip without them).
+
 ## Crates
 
 | Crate | What it does |
 | --- | --- |
+| `crsim-fetch` | Downloads a data version's files from the game's CDN and builds its tables |
 | `crsim-tables` | Loads a data version's game tables |
 | `crsim-core` | The battle core: units, actions, buffs, modes and the replay player |
 | `crsim-conform` | Conformance tools: `crsim-smoke`, `crsim-diff`, `crsim-suite`, `crsim-bench` |
@@ -92,6 +125,7 @@ The `conform` profile is release with overflow checks on. Use `--profile fast` f
 | `crsim-env` | The reinforcement learning environment |
 | `crsim-search` | Net-guided root search over battles |
 | `crsim-bot` | Heuristic and planner bots, the opponent model and `crsim-arena` |
+| `crsim-py` | The `crsim` Python package |
 
 ## Contributing
 
@@ -110,4 +144,5 @@ Set `CRSIM_DATA` to a folder of recorded battles to run the tests that need them
 ## Legal
 
 crsim is an independent project, not affiliated with or endorsed by Supercell. Clash Royale and its assets belong to
-Supercell. crsim is licensed under the [Apache License 2.0](LICENSE); see [NOTICE](NOTICE) for attributions.
+Supercell. `crsim-fetch` downloads the game's files for your own use; don't redistribute them or the tables built from
+them. crsim is licensed under the [Apache License 2.0](LICENSE); see [NOTICE](NOTICE) for attributions.

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "crsim"
+version = "0.1.0"
+description = "Vectorised Clash Royale battle environment for reinforcement learning, on the crsim Rust simulator"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = ["numpy>=1.26"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/Hexay/crsim"
+
+[tool.maturin]
+python-source = "python"
+module-name = "crsim._crsim"
+features = ["extension-module"]
