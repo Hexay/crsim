@@ -22,8 +22,16 @@ pub const DATA_17_456_261209: &str = "17.456.261209";
 /// The update served from 2026-12-07 09:00 UTC (content sha 68fd183c…).
 pub const DATA_17_456_261210: &str = "17.456.261210";
 
+/// The update served by 2026-12-22 (content sha 666a01ab…): Barbarian King and Archer Queen evo rebalance.
+pub const DATA_17_456_261213: &str = "17.456.261213";
+
 pub const CLIENT_17_456_261206: &str = "17.456.261206";
 
 /// Played with the 17.456 changes refused (`client_17_456`).
-pub const CLIENT_17_456_261206_DATA: [&str; 4] =
-    [DATA_17_456_261204, DATA_17_456_261206, DATA_17_456_261209, DATA_17_456_261210];
+pub const CLIENT_17_456_261206_DATA: [&str; 5] = [
+    DATA_17_456_261204,
+    DATA_17_456_261206,
+    DATA_17_456_261209,
+    DATA_17_456_261210,
+    DATA_17_456_261213,
+];

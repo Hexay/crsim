@@ -14,7 +14,7 @@ same units, same targets, same positions, same outcome, on every tick.
 
 > [!IMPORTANT]
 > crsim is under heavy development. It targets one client build at a time, currently `17.456` (data versions
-> `17.456.261206`, `261209` and `261210`), and also plays the older `16.635.8` data.
+> `17.456.261206`, `261209`, `261210` and `261213`), and also plays the older `16.635.8` data.
 
 ## Goals
 
@@ -82,9 +82,9 @@ cd crsim
 cargo build --profile conform
 
 target/conform/crsim-fetch versions                # the data versions it knows
-target/conform/crsim-fetch tables 17.456.261210    # -> ~/.crsim/tables/17.456.261210/
+target/conform/crsim-fetch tables 17.456.261213    # -> ~/.crsim/tables/17.456.261213/
 
-T=~/.crsim/tables/17.456.261210
+T=~/.crsim/tables/17.456.261213
 
 # Play a replay and write its per-tick observations
 target/conform/crsim-smoke --scenario battle.replay.json --tables $T --ticks 20000 --out obs.jsonl --shape replay
@@ -113,7 +113,7 @@ import numpy as np
 import crsim
 
 deck = ["Knight", "Archer", "Fireball", "Arrows", "Giant", "Musketeer", "MiniPekka", "Valkyrie"]
-v = crsim.VectorBattle(64, threads=8)            # tables: CRSIM_TABLES, or tables="17.456.261210" / a folder
+v = crsim.VectorBattle(64, threads=8)            # tables: CRSIM_TABLES, or tables="17.456.261213" / a folder
 v.reset(list(range(64)), deck, deck)
 rng = np.random.default_rng(0)
 for _ in range(1000):
