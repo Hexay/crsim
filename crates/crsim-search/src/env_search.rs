@@ -84,17 +84,16 @@ impl SearchEnv for EnvSearch {
         let shuffle = Some(rng.next_u64() as i64);
         let reseed = Some(rng.next_u64() as i64);
         let dealt = self.deal(seat, &mut rng);
-        let fork = match &dealt {
-            Some(cards) => self.env.fork_determinized(seat, shuffle, Some((cards, None)), reseed),
-            None => Err(String::new()),
+        // In place: `simulate` already forked this copy. A failed deal leaves it withdrawn at most, which the
+        // fallback's own withdrawal repeats as a no-op.
+        let dealt = match &dealt {
+            Some(cards) => self.env.fork_determinized_in_place(seat, shuffle, Some((cards, None)), reseed).is_ok(),
+            None => false,
         };
-        self.env = match fork {
-            Ok(f) => f,
-            Err(_) => {
-                self.leak_fallbacks += 1;
-                self.env.fork_as_seat(seat, shuffle, reseed).expect("a seat's fork")
-            }
-        };
+        if !dealt {
+            self.leak_fallbacks += 1;
+            self.env.fork_determinized_in_place(seat, shuffle, None, reseed).expect("a seat's fork");
+        }
     }
 
     fn fallback_value(&mut self, seat: i32) -> f32 {

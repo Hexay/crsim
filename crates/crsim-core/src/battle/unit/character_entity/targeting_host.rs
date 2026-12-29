@@ -48,13 +48,13 @@ impl<'a> TargetingHost<'a> {
 
     fn sync_in(&mut self, movement: &mut Option<&mut MovementState>) {
         if let Some(m) = movement.as_deref_mut() {
-            *m = unit_ref(self.w, self.me).movement.clone();
+            m.clone_from(&unit_ref(self.w, self.me).movement);
         }
     }
 
     fn sync_out(&mut self, movement: &Option<&mut MovementState>) {
         if let Some(m) = movement.as_deref() {
-            unit_mut(self.w, self.me).movement = m.clone();
+            unit_mut(self.w, self.me).movement.clone_from(m);
             self.synced_dash_time_ms = Some(m.dash_time_ms);
         }
     }

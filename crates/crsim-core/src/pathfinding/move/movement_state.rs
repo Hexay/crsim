@@ -3,7 +3,7 @@
 
 use crate::pathfinding::grid::route::Route;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct MovementState {
     pub target_x: i32,
     pub target_y: i32,
@@ -37,6 +37,28 @@ pub struct MovementState {
     pub push_unclamped: i32,
     pub route_dir_x: i32,
     pub route_dir_y: i32,
+}
+
+impl Clone for MovementState {
+    fn clone(&self) -> Self {
+        MovementState {
+            route: self.route.clone(),
+            jump_heights: self.jump_heights.clone(),
+            jump_absolute_heights: self.jump_absolute_heights.clone(),
+            ..*self
+        }
+    }
+
+    /// Keeps this state's buffers (see `Route::clone_from`); every other field is plain data.
+    fn clone_from(&mut self, source: &Self) {
+        let mut route = std::mem::take(&mut self.route);
+        let mut jump_heights = std::mem::take(&mut self.jump_heights);
+        let mut jump_absolute_heights = std::mem::take(&mut self.jump_absolute_heights);
+        route.clone_from(&source.route);
+        jump_heights.clone_from(&source.jump_heights);
+        jump_absolute_heights.clone_from(&source.jump_absolute_heights);
+        *self = MovementState { route, jump_heights, jump_absolute_heights, ..*source };
+    }
 }
 
 impl Default for MovementState {

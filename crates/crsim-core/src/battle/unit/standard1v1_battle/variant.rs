@@ -4,6 +4,8 @@
 
 mod promises;
 
+use std::sync::Arc;
+
 use crsim_tables::Refusal;
 
 use crate::battle::battle::Battle;
@@ -43,7 +45,7 @@ impl Standard1v1Battle {
             name: name.to_owned(),
         };
         let pick = pick_tick(&queued);
-        self.book.queued_plays.push(queued);
+        self.book.queued_plays.push(Arc::new(queued));
         self.book.given(name, CommandKind::Variant, tick - PLAY_DELAY_TICKS, tick, side, card, level, x, y, -1);
         self.book.variant_options.insert(name.to_owned(), -1);
         let pick_command = StandardCommand::VariantPick { card: card.to_owned(), side, name: name.to_owned() };
@@ -93,7 +95,7 @@ impl Standard1v1Battle {
         }
         let queued =
             QueuedPlay { given, tick, side, card: card.to_owned(), kind: PlayKind::Variant, name: name.to_owned() };
-        self.book.queued_plays.push(queued);
+        self.book.queued_plays.push(Arc::new(queued));
         self.book.given(name, CommandKind::Variant, given, tick, side, card, level, x, y, option);
         let command = StandardCommand::Variant { card: card.to_owned(), option, level, x, y, name: name.to_owned() };
         self.queue(name, tick, command);
@@ -177,7 +179,7 @@ impl PlayBook {
         let item = ladder.variant_item(side, deck_index, option);
         let code = LadderMatch::gate(world, side, deck_index, item.cost, target.tick());
         if code != 0 {
-            self.plays.push(Play {
+            self.plays.push(Arc::new(Play {
                 name: name.to_owned(),
                 side,
                 x,
@@ -189,7 +191,7 @@ impl PlayBook {
                 mirror: None,
                 variant: Some(item),
                 evolution: None,
-            });
+            }));
             return;
         }
         let spell = thrown(world.records().card(&item.spell));

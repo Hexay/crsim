@@ -78,7 +78,8 @@ pub struct Given {
     pub side: i32,
     pub kind: Kind,
     pub deck_index: i32,
-    pub name: String,
+    /// Shared, not copied, by forks.
+    pub name: Arc<str>,
     pub run_tick: i32,
     pub expires_tick: i32,
     pub cost: i32,

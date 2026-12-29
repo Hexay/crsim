@@ -12,7 +12,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
-use crsim_conform::bench::{self, build, fork, mem};
+use crsim_conform::bench::{self, build, fork, forkmap, mem};
 use crsim_tables::Refusal;
 use crsim_tables::alloc_count::Counting;
 use crsim_tables::alloc_sites;
@@ -117,6 +117,16 @@ fn main_result() -> Result<(), String> {
                              f.tick, f.id, f.slots, f.micros, f.bytes, f.allocs, f.live, f.live_cost.0,
                              f.live_cost.1, f.dead_cost.0, f.dead_cost.1, f.clone_step);
                 }
+            }
+        }
+        "forkmap" => {
+            let cases = bench::cases(&corpus, &["refs"])?;
+            let ticks: Vec<i32> = get("ticks", "600,2400,3600,5000").split(',').map(|t| t.parse().map_err(|e| format!("{e}"))).collect::<Result<_, _>>()?;
+            let deepest = ticks.iter().copied().max().unwrap_or(0);
+            let chosen: Vec<_> = cases.into_iter().filter(|c| c.ticks > deepest).take(number("cases", "6")? as usize).collect();
+            let top = number("top", "30")? as usize;
+            for tick in ticks {
+                forkmap::print(tick, &forkmap::measure(&chosen, &tables, tick, number("reps", "200")? as u32)?, top);
             }
         }
         other => return Err(format!("unknown mode {other}")),

@@ -216,7 +216,7 @@ fn played_card(command: &Command) -> &str {
 
 /// The play run under a name, or None while it has not run.
 fn ran<'a>(battle: &'a Standard1v1Battle, name: &str) -> Option<&'a standard1v1_battle::Play> {
-    battle.book.plays.iter().find(|play| play.name == name)
+    battle.book.plays.iter().map(|play| &**play).find(|play| play.name == name)
 }
 
 /// The game object id of the unit an ability command names: its own, or that of the unit a play

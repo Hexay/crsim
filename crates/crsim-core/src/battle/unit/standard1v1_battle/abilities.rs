@@ -33,7 +33,7 @@ impl Standard1v1Battle {
             object_id: -1,
             name: name.to_owned(),
         });
-        self.book.commands.push(Command {
+        self.book.commands.push(std::sync::Arc::new(Command {
             name: name.to_owned(),
             kind: CommandKind::Ability,
             given: tick - PLAY_DELAY_TICKS,
@@ -46,7 +46,7 @@ impl Standard1v1Battle {
             option: -1,
             unit: Some(unit.to_owned()),
             object_id: -1,
-        });
+        }));
         let command = StandardCommand::AbilityByUnit { side, unit: unit.to_owned(), name: name.to_owned() };
         self.queue(name, tick, command);
     }
@@ -68,7 +68,7 @@ impl Standard1v1Battle {
             object_id,
             name: name.to_owned(),
         });
-        self.book.commands.push(Command {
+        self.book.commands.push(std::sync::Arc::new(Command {
             name: name.to_owned(),
             kind: CommandKind::Ability,
             given,
@@ -81,7 +81,7 @@ impl Standard1v1Battle {
             option: -1,
             unit: None,
             object_id,
-        });
+        }));
         self.queue(name, tick, StandardCommand::AbilityById { side, object_id, name: name.to_owned() });
     }
 

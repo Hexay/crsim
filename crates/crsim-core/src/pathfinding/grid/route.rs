@@ -8,11 +8,24 @@ use std::fmt;
 const DEFAULT_CAPACITY: i32 = 16;
 
 /// Equality and `hash_code` read the live elements only.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct Route {
     nodes: Vec<i32>,
     capacity: i32,
     size: i32,
+}
+
+impl Clone for Route {
+    fn clone(&self) -> Self {
+        Route { nodes: self.nodes.clone(), capacity: self.capacity, size: self.size }
+    }
+
+    /// Reuses this route's buffer: the targeting visit syncs a movement copy several times a step.
+    fn clone_from(&mut self, source: &Self) {
+        self.nodes.clone_from(&source.nodes);
+        self.capacity = source.capacity;
+        self.size = source.size;
+    }
 }
 
 impl Default for Route {

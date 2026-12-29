@@ -202,7 +202,7 @@ impl Standard1v1Battle {
 
     fn queue(&mut self, name: &str, tick: i32, command: StandardCommand) -> u64 {
         let id = self.battle.queue(tick, command);
-        self.book.queued_by_name.entry(name.to_owned()).or_default().push(id);
+        self.book.note_queued(name, id, self.battle.queued());
         id
     }
 

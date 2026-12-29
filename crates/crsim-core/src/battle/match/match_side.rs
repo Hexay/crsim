@@ -3,6 +3,8 @@
 
 mod play;
 
+use std::sync::Arc;
+
 use super::evolution_item::EvolutionItem;
 use super::hand::Hand;
 use super::match_card::MatchCard;
@@ -10,7 +12,8 @@ use crate::battle::data::failure::{Built, check_argument};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MatchSide {
-    deck: Vec<MatchCard>,
+    /// Shared with forks: only ever replaced whole.
+    deck: Arc<[MatchCard]>,
     pub hand: Hand,
     pub elixir: i32,
     pub production_stop_ms: i32,
@@ -50,7 +53,7 @@ impl MatchSide {
         })?;
         let size = deck.len();
         Ok(MatchSide {
-            deck,
+            deck: deck.into(),
             hand: Hand::new(),
             elixir: starting_elixir * Self::SCALE,
             production_stop_ms: 0,
@@ -143,7 +146,7 @@ impl MatchSide {
         check_argument(replaced.len() == self.deck.len(), || {
             "a deck is replaced by one as long".to_owned()
         })?;
-        self.deck = replaced;
+        self.deck = replaced.into();
         Ok(())
     }
 

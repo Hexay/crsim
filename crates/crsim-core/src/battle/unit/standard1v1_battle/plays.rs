@@ -46,14 +46,14 @@ impl Standard1v1Battle {
         if let Some(refusal) = client_17_456::map_refusal(&card.name, on_1v1, std::ptr::eq(map, TileMap::team_2v2())) {
             std::panic::panic_any(Refusal::new(refusal));
         }
-        self.book.queued_plays.push(QueuedPlay {
+        self.book.queued_plays.push(Arc::new(QueuedPlay {
             given,
             tick,
             side,
             card: card.name.clone(),
             kind: PlayKind::Card,
             name: name.to_owned(),
-        });
+        }));
         self.book.given(name, CommandKind::Card, given, tick, side, &card.name, level, x, y, -1);
         let action = StandardCommand::Play { given, card, level, side, x, y, name: name.to_owned() };
         self.queue(name, tick, action);
@@ -129,7 +129,7 @@ impl PlayBook {
             let code = LadderMatch::gate(world, side, deck_index, evolution.cost, target.tick());
             if code != 0 {
                 world.ladder.as_mut().expect("a match").refused(side, &evolution);
-                self.plays.push(Play {
+                self.plays.push(Arc::new(Play {
                     name: name.to_owned(),
                     side,
                     x,
@@ -141,7 +141,7 @@ impl PlayBook {
                     mirror: None,
                     variant: None,
                     evolution: Some(evolution),
-                });
+                }));
                 return;
             }
             pay = Some(Pay::Item(evolution.clone()));

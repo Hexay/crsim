@@ -254,16 +254,16 @@ impl PlayerCommands {
     }
 
     pub(super) fn find_play<'b>(&self, battle: &'b Standard1v1Battle, name: &str) -> Option<&'b Play> {
-        battle.book.plays.iter().find(|p| p.name == name)
+        battle.book.plays.iter().map(|p| &**p).find(|p| p.name == name)
     }
 
     /// `find_play(command.name)` through the command's hint; the first match stays first as plays only grow.
     fn command_play<'b>(&self, battle: &'b Standard1v1Battle, command: &Given) -> Option<&'b Play> {
         let plays = &battle.book.plays;
-        if let Some(play) = command.play.get().and_then(|i| plays.get(i)).filter(|p| p.name == command.name) {
+        if let Some(play) = command.play.get().and_then(|i| plays.get(i)).filter(|p| *p.name == *command.name) {
             return Some(play);
         }
-        let index = plays.iter().position(|p| p.name == command.name)?;
+        let index = plays.iter().position(|p| *p.name == *command.name)?;
         command.play.set(index);
         Some(&plays[index])
     }
@@ -274,7 +274,7 @@ impl PlayerCommands {
 
     pub(super) fn check_name_new(&self, _battle: &Standard1v1Battle, name: &str) {
         for command in &self.given {
-            if command.name == name {
+            if *command.name == *name {
                 panic!("{name} is given already");
             }
         }

@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use crate::battle::action::action_ref::ActionRef;
+use crate::battle::battle_command::BattleCommand;
 use crate::battle::deploy::card_placement::CardPlacementResult;
 use crate::battle::deploy::deploy_card::DeployCard;
 use crate::battle::r#match::evolution_item::EvolutionItem;
@@ -149,11 +150,12 @@ pub enum StandardCommand {
 /// Standard1v1Battle's own bookkeeping of commands and plays.
 #[derive(Clone, Debug)]
 pub struct PlayBook {
-    pub commands: Vec<Command>,
-    pub(super) queued_plays: Vec<QueuedPlay>,
+    /// This and `queued_plays`, `plays`: append-only records (withdraw only drops), shared with forks.
+    pub commands: Vec<Arc<Command>>,
+    pub(super) queued_plays: Vec<Arc<QueuedPlay>>,
     pub(super) queued_abilities: Vec<QueuedAbility>,
     pub(super) queued_by_name: BTreeMap<String, Vec<u64>>,
-    pub plays: Vec<Play>,
+    pub plays: Vec<Arc<Play>>,
     pub ability_uses: Vec<AbilityUse>,
     pub player_data_picks: Vec<i32>,
     pub player_data_choices: Vec<i32>,
@@ -186,6 +188,13 @@ impl Default for PlayBook {
 }
 
 impl PlayBook {
+    /// Files `id` under `name` for `withdraw`, first dropping the names none of whose commands still wait
+    /// (`withdraw` refuses those either way), so forks don't copy the whole history.
+    pub(super) fn note_queued(&mut self, name: &str, id: u64, waiting: &[BattleCommand<StandardCommand>]) {
+        self.queued_by_name.retain(|_, ids| ids.iter().any(|id| waiting.iter().any(|c| c.id == *id)));
+        self.queued_by_name.entry(name.to_owned()).or_default().push(id);
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub(super) fn given(
         &mut self,
@@ -200,7 +209,7 @@ impl PlayBook {
         y: i32,
         option: i32,
     ) {
-        self.commands.push(Command {
+        self.commands.push(Arc::new(Command {
             name: name.to_owned(),
             kind,
             given,
@@ -213,6 +222,6 @@ impl PlayBook {
             option,
             unit: None,
             object_id: -1,
-        });
+        }));
     }
 }

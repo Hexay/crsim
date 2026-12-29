@@ -49,7 +49,7 @@ impl Standard1v1Battle {
         }
         let queued =
             QueuedPlay { given, tick, side, card: card.to_owned(), kind: PlayKind::Mirror, name: name.to_owned() };
-        self.book.queued_plays.push(queued);
+        self.book.queued_plays.push(std::sync::Arc::new(queued));
         self.book.given(name, CommandKind::Mirror, given, tick, side, card, level, x, y, -1);
         let command = StandardCommand::Mirror { card: card.to_owned(), level, side, x, y, name: name.to_owned() };
         self.queue(name, tick, command);
@@ -113,7 +113,7 @@ impl PlayBook {
 
     /// The QueuedPlay a command closed over, by its unique name.
     pub(super) fn queued_named(&self, name: &str) -> QueuedPlay {
-        self.queued_plays.iter().find(|q| q.name == name).cloned().expect("a queued play runs")
+        self.queued_plays.iter().find(|q| q.name == name).map(|q| (**q).clone()).expect("a queued play runs")
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -148,18 +148,20 @@ impl PlayBook {
             None => item,
         };
         let code = LadderMatch::gate(world, side, deck_index, item.cost, target.tick());
-        let play = |result, code, item| Play {
-            name: name.to_owned(),
-            side,
-            x,
-            y,
-            tick: target.tick(),
-            result,
-            units: Vec::new(),
-            match_code: code,
-            mirror: Some(item),
-            variant: None,
-            evolution: None,
+        let play = |result, code, item| {
+            std::sync::Arc::new(Play {
+                name: name.to_owned(),
+                side,
+                x,
+                y,
+                tick: target.tick(),
+                result,
+                units: Vec::new(),
+                match_code: code,
+                mirror: Some(item),
+                variant: None,
+                evolution: None,
+            })
         };
         if code != 0 {
             world.ladder.as_mut().expect("a match").mirror_refused(side, &item);

@@ -118,19 +118,43 @@ impl Env {
         reseed: Option<i64>,
     ) -> Result<Env, String> {
         let mut fork = Env { ladder: self.ladder.fork(seat)?, buffers: self.buffers.clone() };
+        fork.determinize(seat, shuffle, unseen, reseed)?;
+        Ok(fork)
+    }
+
+    /// `fork_determinized` turning this env itself into the fork, for a caller that owns a copy already (a
+    /// search's simulation): one deep copy fewer. On `Err` the env is withdrawn at most, as a retry expects.
+    pub fn fork_determinized_in_place(
+        &mut self,
+        seat: i32,
+        shuffle: Option<i64>,
+        unseen: Option<(&[String], Option<&[i32]>)>,
+        reseed: Option<i64>,
+    ) -> Result<(), String> {
+        self.ladder.fork_in_place(seat)?;
+        self.determinize(seat, shuffle, unseen, reseed)
+    }
+
+    fn determinize(
+        &mut self,
+        seat: i32,
+        shuffle: Option<i64>,
+        unseen: Option<(&[String], Option<&[i32]>)>,
+        reseed: Option<i64>,
+    ) -> Result<(), String> {
         if let Some(state) = shuffle {
             if seat < 0 {
                 return Err("only a seat's fork is dealt or shuffled".to_owned());
             }
             let mut random = SplittableRandom::new(state);
             if let Some((cards, slots)) = unseen {
-                fork.ladder.deal_unseen_enemy_cards(seat, cards, slots, &mut random)?;
+                self.ladder.deal_unseen_enemy_cards(seat, cards, slots, &mut random)?;
             }
-            fork.ladder.shuffle_unseen_enemy_cards(seat, &mut random);
+            self.ladder.shuffle_unseen_enemy_cards(seat, &mut random);
         }
         if let Some(state) = reseed {
-            fork.ladder.reseed(SplittableRandom::new(state).next_int());
+            self.ladder.reseed(SplittableRandom::new(state).next_int());
         }
-        Ok(fork)
+        Ok(())
     }
 }

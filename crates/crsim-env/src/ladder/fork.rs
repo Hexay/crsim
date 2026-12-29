@@ -27,10 +27,21 @@ impl LadderEnv {
     pub fn fork(&self, seat: i32) -> Result<LadderEnv, String> {
         self.check_forkable(seat)?;
         let mut fork = self.clone();
-        if seat != -1 {
-            fork.withdraw_side(1 - seat);
-        }
+        fork.withdraw_unknown(seat);
         Ok(fork)
+    }
+
+    /// `fork(seat)` on this env in place, for a caller that already owns a copy.
+    pub fn fork_in_place(&mut self, seat: i32) -> Result<(), String> {
+        self.check_forkable(seat)?;
+        self.withdraw_unknown(seat);
+        Ok(())
+    }
+
+    fn withdraw_unknown(&mut self, seat: i32) {
+        if seat != -1 {
+            self.withdraw_side(1 - seat);
+        }
     }
 
     fn withdraw_side(&mut self, enemy: i32) {

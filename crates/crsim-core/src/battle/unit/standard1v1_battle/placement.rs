@@ -188,7 +188,7 @@ impl PlayBook {
             let champion = thrown(world.records().card_champion(&card.name));
             world.champion_card_played(side, champion.as_ref(), deploy_index, name);
         }
-        self.plays.push(Play {
+        self.plays.push(Arc::new(Play {
             name: name.to_owned(),
             side,
             x,
@@ -200,7 +200,7 @@ impl PlayBook {
             mirror,
             variant,
             evolution,
-        });
+        }));
     }
 
     #[allow(clippy::too_many_arguments)]

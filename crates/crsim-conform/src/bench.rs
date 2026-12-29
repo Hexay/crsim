@@ -3,6 +3,7 @@
 
 pub mod build;
 pub mod fork;
+pub mod forkmap;
 pub mod mem;
 
 use std::path::{Path, PathBuf};

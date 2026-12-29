@@ -30,6 +30,12 @@ pub(crate) fn maybe_sample(call: u64, size: usize) {
     INSIDE.with(|i| i.set(false));
 }
 
+/// The raw samples so far, (size, backtrace), and sampling off.
+pub fn take_samples() -> Vec<(usize, Backtrace)> {
+    sample_every(0);
+    std::mem::take(&mut *SAMPLES.lock().expect("samples"))
+}
+
 /// The sampled sites, most frequent first: (samples, bytes, the first `depth` crsim frames as `fn file:line`).
 pub fn report(depth: usize) -> Vec<(u64, u64, String)> {
     sample_every(0);

@@ -81,7 +81,7 @@ impl PlayerCommands {
             side,
             kind,
             deck_index: tried.deck_index,
-            name: name.to_owned(),
+            name: name.into(),
             run_tick,
             expires_tick: tick + PROMISE_TICKS,
             cost: tried.cost,
@@ -134,7 +134,7 @@ impl PlayerCommands {
             side,
             kind: Kind::Ability,
             deck_index: -1,
-            name: name.to_owned(),
+            name: name.into(),
             run_tick: tried.run_tick,
             expires_tick: battle.battle.tick() + PROMISE_TICKS,
             cost: tried.cost,
@@ -250,7 +250,7 @@ impl PlayerCommands {
 
     pub fn withdraw(&mut self, battle: &mut Standard1v1Battle, name: &str) {
         battle.withdraw(name);
-        self.given.retain(|command| command.name != name);
+        self.given.retain(|command| *command.name != *name);
     }
 
     pub fn promised(&self, battle: &Standard1v1Battle, side: i32) -> i32 {
